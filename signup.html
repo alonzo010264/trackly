@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>
+    if (window.location.protocol === 'file:') {
+      const pathParts = window.location.pathname.split('/trackly/');
+      const relativePath = pathParts.length > 1 ? pathParts[1] : '';
+      window.location.href = 'http://localhost:3000/' + relativePath;
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrarse | Trackly</title>
+  <meta name="description" content="Crea tu cuenta en Trackly para automatizar tu logística, rastrear tus paquetes y personalizar tu portal con Inteligencia Artificial.">
+  <link rel="icon" type="image/jpg" href="images/logo.jpg">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- PayPal SDK with real Client ID -->
+  <script src="https://www.paypal.com/sdk/js?client-id=ASR9UtBQ9C_pRUaUIibKzioYP71rqJSvt6sfL39HliuqCIVVcRGK7pia2bohOJfMQfrO3pSKewfX8_Cq&currency=USD&intent=capture" data-sdk-integration-source="button-factory"></script>
+
+  <style>
+    /* ===== PayPal Modal Overlay ===== */
+    .paypal-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeInOverlay 0.3s ease;
+    }
+
+    @keyframes fadeInOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .paypal-modal {
+      background: #0d0d18;
+      border: 1px solid rgba(255, 107, 43, 0.25);
+      border-radius: 20px;
+      padding: 36px 32px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04);
+      animation: slideUpModal 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    @keyframes slideUpModal {
+      from { transform: translateY(30px) scale(0.96); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .paypal-modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255,255,255,0.06);
+      border: none;
+      color: #888;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .paypal-modal-close:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+    .paypal-modal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      background: rgba(255, 107, 43, 0.1);
+      border: 1px solid rgba(255, 107, 43, 0.2);
+      color: #ff6b2b;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+
+    .paypal-modal h3 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      margin: 0 0 6px 0;
+    }
+
+    .paypal-modal-subtitle {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 24px;
+    }
+
+    .paypal-plan-summary {
+      background: rgba(255, 107, 43, 0.06);
+      border: 1px solid rgba(255, 107, 43, 0.15);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+    }
+
+    .paypal-plan-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .paypal-plan-price {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ff6b2b;
+      margin-bottom: 4px;
+    }
+
+    .paypal-plan-price span {
+      font-size: 14px;
+      color: #888;
+      font-weight: 400;
+    }
+
+    .paypal-plan-features {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .paypal-plan-features li {
+      font-size: 12px;
+      color: #aaa;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .paypal-plan-features li::before {
+      content: '✓';
+      color: #22c55e;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    #paypal-button-container {
+      margin-top: 8px;
+      min-height: 50px;
+    }
+
+    .paypal-secure-note {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 11px;
+      color: #555;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    /* ===== Plan badge pill on select ===== */
+    .plan-info-pill {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 14px;
+      background: rgba(255, 107, 43, 0.07);
+      border: 1px solid rgba(255, 107, 43, 0.15);
+      border-radius: 10px;
+      font-size: 12px;
+      color: #bbb;
+      line-height: 1.5;
+    }
+    .plan-info-pill strong { color: #ff6b2b; }
+    .plan-info-pill.visible { display: block; }
+  </style>
+</head>
+<body class="auth-body">
+
+  <!-- PayPal Payment Modal (hidden by default) -->
+  <div class="paypal-modal-overlay" id="paypalModal" style="display: none;">
+    <div class="paypal-modal">
+      <button class="paypal-modal-close" id="paypalModalClose" title="Cancelar">✕</button>
+      <div class="paypal-modal-badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        Pago Seguro
+      </div>
+      <h3>Activar Plan</h3>
+      <p class="paypal-modal-subtitle">Completa el pago para crear tu cuenta y activar tu plan de inmediato.</p>
+
+      <div class="paypal-plan-summary">
+        <div class="paypal-plan-name" id="modalPlanName">Plan Profesional</div>
+        <div class="paypal-plan-price" id="modalPlanPrice">$15 <span>/ mes</span></div>
+        <ul class="paypal-plan-features" id="modalPlanFeatures">
+          <li>20 estados de rastreo personalizados</li>
+          <li>2,000 envíos al mes</li>
+          <li>Logo y branding propio</li>
+          <li>Soporte prioritario</li>
+        </ul>
+      </div>
+
+      <div id="paypal-button-container"></div>
+
+      <p class="paypal-secure-note">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Pago 100% seguro vía PayPal. Sin compromisos.
+      </p>
+    </div>
+  </div>
+
+  <!-- Local Server Warning Banner -->
+  <div id="fileProtocolWarning" style="display: none; position: fixed; top: 0; left: 0; right: 0; background: #eab308; color: #000; text-align: center; padding: 10px 20px; font-size: 13px; font-weight: 700; z-index: 10000; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+    ⚠️ Para que el registro y login funcionen: 
+    <a href="http://localhost:3000/signup.html" style="color: #1e3a8a; text-decoration: underline; margin-left: 6px;">http://localhost:3000/signup.html</a>
+  </div>
+
+  <div class="auth-container" style="margin-top: 50px;">
+    <!-- Brand Logo -->
+    <a href="index.html" class="auth-logo">
+      <img src="images/logo.jpg" alt="Trackly Logo" class="auth-logo-img">
+      <span class="auth-logo-text">
+        <span class="dark-part">Track</span><span class="orange-part">ly</span>
+      </span>
+    </a>
+
+    <!-- Auth Card -->
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2 class="auth-title">Crear tu cuenta</h2>
+        <p class="auth-subtitle">¿Ya tienes cuenta? <a href="login.html">Inicia sesión</a></p>
+      </div>
+
+      <!-- Success Alert -->
+      <div class="auth-alert auth-alert-success" id="successAlert" style="display: none;">
+        <svg viewBox="0 0 20 20" fill="currentColor" style="width: 18px; height: 18px; flex-shrink: 0;">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+        <span id="successMessage">¡Registro exitoso! Redirigiendo al asistente de configuración...</span>
+      </div>
+
+      <!-- Error Alert -->
+      <div class="auth-alert auth-alert-error" id="errorAlert" style="display: none;">
+        <svg viewBox="0 0 20 20" fill="currentColor" style="width: 18px; height: 18px; flex-shrink: 0;">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+        </svg>
+        <span id="errorMessage">Error al procesar el registro. Intenta de nuevo.</span>
+      </div>
+
+      <!-- Signup Form -->
+      <form class="auth-form" id="signupForm">
+        <!-- Business Name -->
+        <div class="auth-input-group">
+          <label for="companyName">Nombre de tu empresa</label>
+          <div class="auth-input-wrapper">
+            <input type="text" id="companyName" class="auth-input" placeholder="Mi Empresa S.A." required>
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="auth-input-group">
+          <label for="email">Correo electrónico de contacto</label>
+          <div class="auth-input-wrapper">
+            <input type="email" id="email" class="auth-input" placeholder="administrador@empresa.com" required>
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Plan Selection -->
+        <div class="auth-input-group">
+          <label for="planSelect">Plan seleccionado</label>
+          <select id="planSelect" class="auth-select">
+            <optgroup label="— Planes Mensuales —">
+              <option value="gratis">🛡 Plan Gratis — $0/mes (5 estados)</option>
+              <option value="basico_mensual">⚔ Plan Básico — $5/mes (10 estados)</option>
+              <option value="profesional_mensual">🔱 Plan Profesional — $15/mes (20 estados)</option>
+              <option value="empresarial_mensual">👑 Plan Empresarial — $30/mes (ilimitado)</option>
+            </optgroup>
+            <optgroup label="— Planes Anuales (2 meses gratis) —">
+              <option value="basico_anual">⚔ Plan Básico Anual — $50/año (ahorra $10)</option>
+              <option value="profesional_anual">🔱 Plan Profesional Anual — $150/año (ahorra $30)</option>
+              <option value="empresarial_anual">👑 Plan Empresarial Anual — $300/año (ahorra $60)</option>
+            </optgroup>
+          </select>
+
+          <!-- Plan info pill -->
+          <div class="plan-info-pill" id="planInfoPill"></div>
+        </div>
+
+        <!-- Password -->
+        <div class="auth-input-group">
+          <label for="password">Contraseña</label>
+          <div class="auth-input-wrapper">
+            <input type="password" id="password" class="auth-input" placeholder="Mínimo 8 caracteres" required minlength="8">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="auth-input-group">
+          <label for="confirmPassword">Confirmar contraseña</label>
+          <div class="auth-input-wrapper">
+            <input type="password" id="confirmPassword" class="auth-input" placeholder="Mínimo 8 caracteres" required minlength="8">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Terms -->
+        <div class="auth-meta">
+          <label class="remember-me">
+            <input type="checkbox" id="terms" required>
+            <span>Acepto los <a href="#" class="forgot-password" style="text-decoration: underline;">términos de servicio</a> y la <a href="#" class="forgot-password" style="text-decoration: underline;">política de privacidad</a></span>
+          </label>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary auth-btn" id="submitBtn">
+          Crear mi cuenta
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="width: 14px; height: 14px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+          </svg>
+        </button>
+      </form>
+
+      <!-- Google Sign-Up Divider -->
+      <div class="auth-divider">O regístrate con</div>
+
+      <!-- Google Sign-Up Button -->
+      <button type="button" class="google-btn" id="googleSignupBtn" onclick="handleGoogleAuth()">
+        <svg width="18" height="18" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#EA4335" d="M24 9.5c3.27 0 6.19 1.15 8.5 3.04l6.3-6.3C34.96 2.69 29.79 0 24 0 14.82 0 7.01 5.39 3.04 13.21l7.35 5.71C12.18 13.1 17.65 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.52 24.5c0-1.64-.15-3.22-.42-4.74H24v9h12.7c-.55 2.98-2.22 5.5-4.73 7.19l7.28 5.66C43.66 37.78 46.52 31.6 46.52 24.5z"/>
+          <path fill="#FBBC05" d="M10.39 28.92A14.62 14.62 0 019.5 24c0-1.71.29-3.36.82-4.92l-7.35-5.71A23.97 23.97 0 000 24c0 3.88.92 7.54 2.55 10.79l7.84-5.87z"/>
+          <path fill="#34A853" d="M24 48c6.5 0 11.95-2.15 15.93-5.85l-7.28-5.66c-2.17 1.47-4.96 2.34-8.65 2.34-6.35 0-11.82-3.6-13.61-8.92l-7.84 5.87C7.01 42.61 14.82 48 24 48z"/>
+          <path fill="none" d="M0 0h48v48H0z"/>
+        </svg>
+        Registrarse con Google
+      </button>
+
+      <!-- Back to Landing -->
+      <a href="index.html" class="auth-back">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="width: 12px; height: 12px;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        Volver a inicio
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Base URL — works from both file:// and http://localhost:3000
+    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+
+    // Plan configuration map
+    const PLAN_CONFIG = {
+      gratis:               { label: 'Plan Gratis',             price: 0,   period: '',          basePlan: 'gratis',       features: ['5 estados de rastreo', '100 envíos/mes', 'Pantalla de rastreo estándar'] },
+      basico_mensual:       { label: 'Plan Básico',             price: 5,   period: '/mes',       basePlan: 'basico',       features: ['10 estados personalizados', '500 envíos/mes', 'Color de marca propio'] },
+      profesional_mensual:  { label: 'Plan Profesional',        price: 15,  period: '/mes',       basePlan: 'profesional',  features: ['20 estados personalizados', '2,000 envíos/mes', 'Logo y branding propio', 'Soporte prioritario'] },
+      empresarial_mensual:  { label: 'Plan Empresarial',        price: 30,  period: '/mes',       basePlan: 'empresarial',  features: ['Estados ilimitados', 'Envíos ilimitados', 'White-label completo', 'API Access', 'Soporte dedicado'] },
+      basico_anual:         { label: 'Plan Básico Anual',       price: 50,  period: '/año',       basePlan: 'basico',       features: ['10 estados personalizados', '500 envíos/mes', 'Color de marca propio', '2 meses gratis'] },
+      profesional_anual:    { label: 'Plan Profesional Anual',  price: 150, period: '/año',       basePlan: 'profesional',  features: ['20 estados personalizados', '2,000 envíos/mes', 'Logo y branding propio', 'Soporte prioritario', '2 meses gratis'] },
+      empresarial_anual:    { label: 'Plan Empresarial Anual',  price: 300, period: '/año',       basePlan: 'empresarial',  features: ['Estados ilimitados', 'Envíos ilimitados', 'White-label completo', 'API Access', '2 meses gratis'] },
+    };
+
+    // Pending registration data (filled before PayPal modal opens)
+    let pendingRegistration = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const signupForm     = document.getElementById('signupForm');
+      const planSelect     = document.getElementById('planSelect');
+      const planInfoPill   = document.getElementById('planInfoPill');
+      const successAlert   = document.getElementById('successAlert');
+      const successMessage = document.getElementById('successMessage');
+      const errorAlert     = document.getElementById('errorAlert');
+      const errorMessage   = document.getElementById('errorMessage');
+      const submitBtn      = document.getElementById('submitBtn');
+
+      // Show file:// warning
+      if (window.location.protocol === 'file:') {
+        document.getElementById('fileProtocolWarning').style.display = 'block';
+      }
+
+      // Pre-select plan from URL param
+      const urlParams = new URLSearchParams(window.location.search);
+      const planParam = urlParams.get('plan');
+      if (planParam) {
+        const lower = planParam.toLowerCase();
+        for (const key of Object.keys(PLAN_CONFIG)) {
+          if (key.startsWith(lower)) { planSelect.value = key; break; }
+        }
+      }
+
+      // Update pill on plan change
+      function updatePlanPill() {
+        const cfg = PLAN_CONFIG[planSelect.value];
+        if (!cfg || planSelect.value === 'gratis') {
+          planInfoPill.classList.remove('visible');
+          return;
+        }
+        planInfoPill.innerHTML = `
+          <strong>${cfg.label} — $${cfg.price}${cfg.period}</strong><br>
+          ${cfg.features.join(' · ')}
+          <br><span style="color:#ff6b2b; font-size: 11px; font-weight:700;">💳 Se solicitará pago al crear la cuenta</span>
+        `;
+        planInfoPill.classList.add('visible');
+      }
+
+      planSelect.addEventListener('change', updatePlanPill);
+      updatePlanPill();
+
+      // Handle form submission
+      signupForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const companyName     = document.getElementById('companyName').value.trim();
+        const email           = document.getElementById('email').value.trim();
+        const plan            = planSelect.value;
+        const password        = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const termsChecked    = document.getElementById('terms').checked;
+
+        // Reset alerts
+        errorAlert.style.display = 'none';
+        successAlert.style.display = 'none';
+
+        // Validation
+        if (!companyName || !email || !password || !confirmPassword) {
+          showError('Por favor, rellene todos los campos requeridos.');
+          return;
+        }
+        if (password.length < 8) {
+          showError('La contraseña debe tener al menos 8 caracteres.');
+          return;
+        }
+        if (password !== confirmPassword) {
+          showError('Las contraseñas ingresadas no coinciden.');
+          return;
+        }
+        if (!termsChecked) {
+          showError('Debe aceptar los términos de servicio para continuar.');
+          return;
+        }
+
+        // Store pending data
+        pendingRegistration = { companyName, email, plan, password };
+
+        // If free plan → create directly
+        if (plan === 'gratis') {
+          await doRegister(null);
+        } else {
+          // Paid plan → open PayPal modal
+          openPayPalModal(plan);
+        }
+      });
+
+      function showError(msg) {
+        errorMessage.textContent = msg;
+        errorAlert.style.display = 'flex';
+      }
+
+      // Close modal on X button
+      document.getElementById('paypalModalClose').addEventListener('click', () => {
+        document.getElementById('paypalModal').style.display = 'none';
+        pendingRegistration = null;
+      });
+    });
+
+    // Open PayPal modal and render button
+    function openPayPalModal(planKey) {
+      const cfg = PLAN_CONFIG[planKey];
+      if (!cfg) return;
+
+      // Update modal content
+      document.getElementById('modalPlanName').textContent = cfg.label;
+      document.getElementById('modalPlanPrice').innerHTML = `$${cfg.price} <span>${cfg.period}</span>`;
+      document.getElementById('modalPlanFeatures').innerHTML = cfg.features.map(f => `<li>${f}</li>`).join('');
+
+      // Clear previous PayPal buttons
+      const container = document.getElementById('paypal-button-container');
+      container.innerHTML = '';
+
+      // Render PayPal button
+      paypal.Buttons({
+        style: {
+          layout: 'vertical',
+          color:  'gold',
+          shape:  'pill',
+          label:  'pay',
+          height: 44
+        },
+        createOrder: function(data, actions) {
+          return actions.order.create({
+            purchase_units: [{
+              description: cfg.label + ' - Trackly SaaS',
+              amount: {
+                value: cfg.price.toFixed(2),
+                currency_code: 'USD'
+              }
+            }]
+          });
+        },
+        onApprove: async function(data, actions) {
+          const order = await actions.order.capture();
+          console.log('PayPal Order captured:', order);
+
+          // Close modal
+          document.getElementById('paypalModal').style.display = 'none';
+
+          // Register account with paypal order ID
+          await doRegister(order.id);
+        },
+        onError: function(err) {
+          console.error('PayPal error:', err);
+          document.getElementById('paypalModal').style.display = 'none';
+          document.getElementById('errorMessage').textContent = 'Ocurrió un error en el pago. Por favor, intenta de nuevo.';
+          document.getElementById('errorAlert').style.display = 'flex';
+        },
+        onCancel: function() {
+          document.getElementById('paypalModal').style.display = 'none';
+          pendingRegistration = null;
+        }
+      }).render('#paypal-button-container');
+
+      // Show modal
+      document.getElementById('paypalModal').style.display = 'flex';
+    }
+
+    // Create the account after payment (or directly for free plan)
+    async function doRegister(paypalOrderID) {
+      if (!pendingRegistration) return;
+
+      const { companyName, email, plan, password } = pendingRegistration;
+      const basePlan = PLAN_CONFIG[plan]?.basePlan || 'gratis';
+
+      const submitBtn = document.getElementById('submitBtn');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Creando cuenta...'; }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ companyName, email, plan: basePlan, password, paypalOrderID })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          document.getElementById('successAlert').style.display = 'flex';
+          pendingRegistration = null;
+
+          setTimeout(() => {
+            // Always go to onboarding via localhost so session cookie is kept
+            window.location.href = `${API_BASE}/dashboard/onboarding.html`;
+          }, 1400);
+        } else {
+          document.getElementById('errorMessage').textContent = data.error || 'Error al procesar el registro.';
+          document.getElementById('errorAlert').style.display = 'flex';
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = 'Crear mi cuenta <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px;"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>'; }
+        }
+      } catch(err) {
+        document.getElementById('errorMessage').textContent = 'Error de red: Asegúrate de que el servidor local esté corriendo en http://localhost:3000';
+        document.getElementById('errorAlert').style.display = 'flex';
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = 'Crear mi cuenta <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px;"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>'; }
+      }
+    }
+
+    // Google OAuth handler
+    function handleGoogleAuth() {
+      const planSelect = document.getElementById('planSelect');
+      const planValue = planSelect ? planSelect.value : 'gratis';
+      const basePlan = PLAN_CONFIG[planValue]?.basePlan || 'gratis';
+
+      const btn = document.getElementById('googleSignupBtn');
+      if (!btn) return;
+      btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path fill="#EA4335" d="M24 9.5c3.27 0 6.19 1.15 8.5 3.04l6.3-6.3C34.96 2.69 29.79 0 24 0 14.82 0 7.01 5.39 3.04 13.21l7.35 5.71C12.18 13.1 17.65 9.5 24 9.5z"/><path fill="#4285F4" d="M46.52 24.5c0-1.64-.15-3.22-.42-4.74H24v9h12.7c-.55 2.98-2.22 5.5-4.73 7.19l7.28 5.66C43.66 37.78 46.52 31.6 46.52 24.5z"/><path fill="#FBBC05" d="M10.39 28.92A14.62 14.62 0 019.5 24c0-1.71.29-3.36.82-4.92l-7.35-5.71A23.97 23.97 0 000 24c0 3.88.92 7.54 2.55 10.79l7.84-5.87z"/><path fill="#34A853" d="M24 48c6.5 0 11.95-2.15 15.93-5.85l-7.28-5.66c-2.17 1.47-4.96 2.34-8.65 2.34-6.35 0-11.82-3.6-13.61-8.92l-7.84 5.87C7.01 42.61 14.82 48 24 48z"/></svg> Conectando...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        window.location.href = `${API_BASE}/auth/google?plan=${encodeURIComponent(basePlan)}`;
+      }, 800);
+    }
+  </script>
+</body>
+</html>

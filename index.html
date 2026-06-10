@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>
+    if (window.location.protocol === 'file:') {
+      const pathParts = window.location.pathname.split('/trackly/');
+      const relativePath = pathParts.length > 1 ? pathParts[1] : '';
+      window.location.href = 'http://localhost:3000/' + relativePath;
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trackly | Plataforma Inteligente de Rastreo de Envíos para Empresas</title>
+  <meta name="description" content="Gestiona tus envíos, envía notificaciones automáticas y ofrece a tus clientes una experiencia de rastreo premium y personalizada con Inteligencia Artificial.">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpg" href="images/logo.jpg">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- PayPal SDK Script -->
+  <!-- CONEXIÓN PAYPAL: Configurado con tu Client ID de PayPal para transacciones reales -->
+  <script src="https://www.paypal.com/sdk/js?client-id=ASR9UtBQ9C_pRUaUIibKzioYP71rqJSvt6sfL39HliuqCIVVcRGK7pia2bohOJfMQfrO3pSKewfX8_Cq&currency=USD"></script>
+</head>
+<body>
+
+  <!-- ================= Header / Navbar ================= -->
+  <header class="header" id="header">
+    <div class="container navbar">
+      <!-- Brand Logo -->
+      <a href="#inicio" class="logo-container">
+        <img src="images/logo.jpg" alt="Trackly Logo" class="logo-img">
+        <span class="logo-text">
+          <span class="dark-part">Track</span><span class="orange-part">ly</span>
+        </span>
+      </a>
+
+      <!-- Desktop Nav Menu -->
+      <nav class="nav-menu" id="navMenu">
+        <a href="#inicio" class="nav-link">Inicio</a>
+        <a href="#funciones" class="nav-link">Funciones</a>
+        <a href="#precios" class="nav-link">Precios</a>
+        <a href="#ia-personalizacion" class="nav-link">¿Por qué elegirnos?</a>
+        
+        <!-- Resources Dropdown -->
+        <div class="nav-item-dropdown">
+          <a href="#" class="nav-link nav-link-dropdown">
+            Recursos
+            <svg class="dropdown-icon" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+          </a>
+          <ul class="dropdown-menu">
+            <li class="dropdown-item"><a href="#">Blog de Logística</a></li>
+            <li class="dropdown-item"><a href="#">Guías de Integración</a></li>
+            <li class="dropdown-item"><a href="#preguntas-frecuentes">Preguntas Frecuentes</a></li>
+            <li class="dropdown-item"><a href="#">Centro de Ayuda</a></li>
+          </ul>
+        </div>
+        
+        <a href="#contacto" class="nav-link">Contacto</a>
+      </nav>
+
+      <!-- Nav CTAs -->
+      <div class="nav-buttons">
+        <a href="login.html" class="btn btn-secondary btn-sm">Iniciar sesión</a>
+        <a href="signup.html" class="btn btn-primary btn-sm">Crear cuenta</a>
+      </div>
+
+      <!-- Mobile Menu Toggle Button -->
+      <button class="mobile-nav-toggle" id="mobileToggle" aria-label="Abrir menú de navegación">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Spacer to prevent content jump due to fixed header -->
+  <div class="header-spacer" id="inicio"></div>
+
+  <main>
+    <!-- ================= Hero Section ================= -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <!-- Hero Content -->
+        <div class="hero-content">
+          <span class="badge badge-orange">Plataforma Todo en Uno</span>
+          <h1 class="hero-title">Rastrea <span class="text-orange">cada envío</span>.<br>Impulsa <span class="text-orange">tu negocio</span>.</h1>
+          <p class="hero-desc">Trackly te permite gestionar envíos, notificar automáticamente y ofrecer una experiencia profesional y personalizada de rastreo a tus clientes.</p>
+          
+          <!-- Checklist Grid -->
+          <div class="hero-checklist">
+            <div class="checklist-item">
+              <svg class="checklist-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Rastreo en tiempo real</span>
+            </div>
+            <div class="checklist-item">
+              <svg class="checklist-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Generación de etiquetas</span>
+            </div>
+            <div class="checklist-item">
+              <svg class="checklist-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Notificaciones automáticas</span>
+            </div>
+            <div class="checklist-item">
+              <svg class="checklist-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Gestión de clientes</span>
+            </div>
+            <div class="checklist-item">
+              <svg class="checklist-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Panel completo de estadísticas</span>
+            </div>
+            <div class="checklist-item">
+              <svg class="checklist-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Plataforma personalizable con IA</span>
+            </div>
+          </div>
+
+          <!-- CTAs -->
+          <div class="hero-ctas-container">
+            <div class="hero-ctas">
+              <a href="#precios" class="btn btn-primary">Comenzar gratis</a>
+              <a href="#" class="btn btn-secondary">
+                <!-- Play Icon -->
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6.5 4.5V15.5L15.5 10L6.5 4.5Z" fill="currentColor"/>
+                </svg>
+                Ver demo
+              </a>
+            </div>
+            <div class="hero-subtext">
+              <!-- Credit Card Cross -->
+              <svg viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+              </svg>
+              No se requiere tarjeta de crédito
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual (Interactive CSS Mockup of Dashboard) -->
+        <div class="hero-visual">
+          <div class="dashboard-mockup">
+            <!-- Sidebar -->
+            <div class="dash-sidebar">
+              <div class="dash-logo">
+                <img src="images/logo.jpg" alt="Logo" class="dash-logo-icon">
+                <span>Trackly</span>
+              </div>
+              <div class="dash-menu">
+                <a href="#" class="dash-menu-item active">
+                  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                  </svg>
+                  Inicio
+                </a>
+                <a href="#" class="dash-menu-item">
+                  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                  </svg>
+                  Envíos
+                </a>
+                <a href="#" class="dash-menu-item">
+                  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                  </svg>
+                  Clientes
+                </a>
+                <a href="#" class="dash-menu-item">
+                  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                  </svg>
+                  Notificaciones
+                </a>
+                <a href="#" class="dash-menu-item">
+                  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                  Reportes
+                </a>
+                <a href="#" class="dash-menu-item">
+                  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  Ajustes
+                </a>
+              </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="dash-main">
+              <!-- Metrics row -->
+              <div class="dash-metrics">
+                <div class="metric-card m-total">
+                  <span class="metric-label">Total Envíos</span>
+                  <span class="metric-val">1,248</span>
+                </div>
+                <div class="metric-card m-transit">
+                  <span class="metric-label">En Tránsito</span>
+                  <span class="metric-val">320</span>
+                </div>
+                <div class="metric-card m-delivered">
+                  <span class="metric-label">Entregados</span>
+                  <span class="metric-val">928</span>
+                </div>
+                <div class="metric-card m-pending">
+                  <span class="metric-label">Pendientes</span>
+                  <span class="metric-val">58</span>
+                </div>
+              </div>
+
+              <!-- Inner Grid -->
+              <div class="dash-grid">
+                <!-- Statistics Chart (SVG Draw) -->
+                <div class="chart-panel">
+                  <span class="panel-title">Estadísticas de envíos</span>
+                  <div class="chart-svg-container">
+                    <svg viewBox="0 0 200 80" width="100%" height="100%" style="overflow: visible;">
+                      <!-- Grids -->
+                      <line x1="0" y1="10" x2="200" y2="10" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/>
+                      <line x1="0" y1="35" x2="200" y2="35" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/>
+                      <line x1="0" y1="60" x2="200" y2="60" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/>
+                      
+                      <!-- Line Area Fill -->
+                      <path d="M 0 65 Q 30 50 60 55 T 120 25 T 160 40 T 200 15 L 200 80 L 0 80 Z" fill="url(#orange-grad)" opacity="0.1" />
+                      
+                      <!-- Smooth Chart Line -->
+                      <path d="M 0 65 Q 30 50 60 55 T 120 25 T 160 40 T 200 15" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" />
+                      
+                      <!-- Hotspots -->
+                      <circle cx="120" cy="25" r="3" fill="var(--primary)" stroke="var(--white)" stroke-width="1" />
+                      <circle cx="200" cy="15" r="3" fill="var(--primary)" stroke="var(--white)" stroke-width="1" />
+                      
+                      <!-- Chart Labels -->
+                      <text x="0" y="76" fill="var(--gray-400)" font-size="5">Ene</text>
+                      <text x="33" y="76" fill="var(--gray-400)" font-size="5">Feb</text>
+                      <text x="66" y="76" fill="var(--gray-400)" font-size="5">Mar</text>
+                      <text x="100" y="76" fill="var(--gray-400)" font-size="5">Abr</text>
+                      <text x="133" y="76" fill="var(--gray-400)" font-size="5">May</text>
+                      <text x="166" y="76" fill="var(--gray-400)" font-size="5">Jun</text>
+                      <text x="190" y="76" fill="var(--gray-400)" font-size="5">Jul</text>
+
+                      <!-- Gradient Definition -->
+                      <defs>
+                        <linearGradient id="orange-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stop-color="var(--primary)" />
+                          <stop offset="100%" stop-color="transparent" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Recent Shipments -->
+                <div class="recent-panel">
+                  <span class="panel-title">Envíos recientes</span>
+                  <div class="recent-list">
+                    <div class="recent-item">
+                      <span class="recent-id">TRK123456789</span>
+                      <span class="status-pill delivered">Entregado</span>
+                    </div>
+                    <div class="recent-item">
+                      <span class="recent-id">TRK987654321</span>
+                      <span class="status-pill transit">En Tránsito</span>
+                    </div>
+                    <div class="recent-item">
+                      <span class="recent-id">TRK456123789</span>
+                      <span class="status-pill pending">Pendiente</span>
+                    </div>
+                    <div class="recent-item">
+                      <span class="recent-id">TRK789456123</span>
+                      <span class="status-pill failed">Retrasado</span>
+                    </div>
+                  </div>
+                  <a href="#" class="recent-more">Ver todos</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Features Grid Section ================= -->
+    <section class="features-section" id="funciones">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-subtitle">Características principales</span>
+          <h2 class="section-title">Logística inteligente para potenciar tus ventas</h2>
+          <p class="section-desc">Diseñado para simplificar tus operaciones de envío cotidianas y aumentar la satisfacción del cliente final.</p>
+        </div>
+
+        <div class="features-grid">
+          <!-- Card 1 -->
+          <div class="feature-card">
+            <div class="feature-icon-wrapper">
+              <!-- Clock/Radar Icon -->
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="feature-card-title">Rastreo en tiempo real</h3>
+            <p class="feature-card-desc">Tus clientes sabrán exactamente dónde está su paquete en todo momento, reduciendo drásticamente las consultas de soporte.</p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="feature-card">
+            <div class="feature-icon-wrapper">
+              <!-- Bell Icon -->
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+            </div>
+            <h3 class="feature-card-title">Notificaciones automáticas</h3>
+            <p class="feature-card-desc">Envía actualizaciones personalizadas por correo electrónico o SMS automáticamente en cada movimiento del paquete.</p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="feature-card">
+            <div class="feature-icon-wrapper">
+              <!-- Tag/Scissors Icon -->
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 class="feature-card-title">Generación de etiquetas</h3>
+            <p class="feature-card-desc">Crea etiquetas profesionales y códigos de seguimiento estandarizados en PDF con un solo clic.</p>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="feature-card">
+            <div class="feature-icon-wrapper">
+              <!-- Chart Icon -->
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <h3 class="feature-card-title">Panel completo</h3>
+            <p class="feature-card-desc">Visualiza estadísticas clave, tiempos promedios de entrega y reportes de rendimiento logístico para decidir mejor.</p>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="feature-card">
+            <div class="feature-icon-wrapper">
+              <!-- Shield/Check Icon -->
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+            <h3 class="feature-card-title">Seguro y confiable</h3>
+            <p class="feature-card-desc">Cifrado de datos de extremo a extremo para asegurar la privacidad de tu negocio y la información sensible de tus clientes.</p>
+          </div>
+
+          <!-- Card 6 -->
+          <div class="feature-card">
+            <div class="feature-icon-wrapper">
+              <!-- Headphones Icon -->
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 class="feature-card-title">Soporte 24/7</h3>
+            <p class="feature-card-desc">Un equipo de especialistas en logística está a tu disposición en cualquier horario para resolver cualquier contratiempo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= AI Personalization Section (Interactive Demo!) ================= -->
+    <section class="ai-section" id="ia-personalizacion">
+      <div class="container ai-grid">
+        <!-- Left Side: Content & Features -->
+        <div class="ai-content">
+          <div>
+            <span class="badge badge-purple" style="margin-right: 8px;">Nuevo</span>
+            <span class="badge badge-purple">Personalización con IA</span>
+          </div>
+          <h2 class="section-title">Tu plataforma de rastreo diseñada por <span class="text-purple">IA</span></h2>
+          <p class="ai-desc">Responde unas preguntas básicas sobre tu empresa, sube tu logotipo corporativo y nuestra Inteligencia Artificial generará tu propio portal de rastreo premium en segundos.</p>
+          
+          <div class="ai-checklist">
+            <div class="ai-checklist-item">
+              <svg class="ai-checklist-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Pregunta sobre tu empresa y servicios</span>
+            </div>
+            <div class="ai-checklist-item">
+              <svg class="ai-checklist-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Sube tu logo y elige tus colores corporativos</span>
+            </div>
+            <div class="ai-checklist-item">
+              <svg class="ai-checklist-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>La IA diseña tu página de rastreo final</span>
+            </div>
+            <div class="ai-checklist-item">
+              <svg class="ai-checklist-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Publica, comparte y rastrea al instante</span>
+            </div>
+          </div>
+
+          <div>
+            <a href="#precios" class="btn btn-purple">Probar personalización con IA</a>
+            <p class="ai-cta-sub" style="margin-top: 10px;">Disponible en planes Profesional y Empresarial</p>
+          </div>
+        </div>
+
+        <!-- Right Side: Interactive Live Form and Preview Card -->
+        <div class="ai-demo-container">
+          <!-- Col 1: Setup controls (Form inputs) -->
+          <div class="demo-controls">
+            <span class="demo-title">Personaliza tu portal con IA</span>
+            
+            <!-- Dynamic Step Progress bar -->
+            <div class="demo-progress">
+              <div class="progress-labels">
+                <span>Configuración de Portal</span>
+                <span id="stepLabel">Paso 2 de 4</span>
+              </div>
+              <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar"></div>
+              </div>
+            </div>
+
+            <!-- Company Name input -->
+            <div class="form-group">
+              <label class="form-label" for="demoCompanyName">Nombre de la Empresa</label>
+              <input type="text" id="demoCompanyName" class="form-input" value="Trackly" placeholder="Escribe el nombre de tu marca">
+            </div>
+
+            <!-- Question input -->
+            <div class="form-group">
+              <label class="form-label" for="demoServicesInput">¿Qué servicios ofrece tu empresa?</label>
+              <textarea id="demoServicesInput" class="form-input" rows="3" placeholder="Describe brevemente tus servicios logísticos">Hacemos envíos nacionales e internacionales de paquetería.</textarea>
+            </div>
+
+            <!-- Logo Upload Mockup -->
+            <div class="form-group">
+              <label class="form-label">Sube tu Logotipo</label>
+              <!-- Live State: Already uploaded Logo -->
+              <div class="logo-uploaded-preview" id="logoUploader">
+                <span><img src="images/logo.jpg" alt="Logo" style="height: 16px; width: 16px; object-fit: contain; border-radius: 2px; vertical-align: middle; margin-right: 4px;"> <strong>TRACKLY</strong></span>
+                <svg class="logo-check" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+            </div>
+
+            <button class="btn btn-purple btn-sm" id="btnDemoNext" style="width: 100%; justify-content: center; margin-top: 4px;">Siguiente Paso</button>
+          </div>
+
+          <!-- Col 2: Live Preview Card (Updates dynamically via JS!) -->
+          <div class="demo-preview">
+            <span class="preview-title">Vista previa en tiempo real</span>
+            
+            <div class="preview-portal">
+              <!-- Portal Header -->
+              <div class="portal-header">
+                <span class="portal-brand" id="previewBrandName">
+                  <img id="previewBrandLogo" src="images/logo.jpg" alt="Logo" style="height: 14px; width: 14px; object-fit: contain; border-radius: 2px; vertical-align: middle; margin-right: 4px;"> <span id="brandNameText">TRACKLY</span>
+                </span>
+                <div class="portal-brand-dot"></div>
+              </div>
+
+              <!-- Portal Hero Text -->
+              <div class="portal-hero">
+                <span class="portal-title">Rastrea tu envío</span>
+                <span class="portal-subtitle" id="previewSubtitleText">Hacemos envíos nacionales e internacionales de paquetería.</span>
+              </div>
+
+              <!-- Portal Input Mock -->
+              <div class="portal-search">
+                <input type="text" class="portal-input" value="TRK987654321" readonly>
+                <button class="portal-btn" id="previewSearchBtn">Rastrear</button>
+              </div>
+
+              <span class="portal-timeline-header">Estados de envío:</span>
+              
+              <!-- Portal Tracking Timeline -->
+              <div class="portal-timeline">
+                <div class="timeline-step completed">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-text">Recibido (28/05/2026)</span>
+                </div>
+                <div class="timeline-step completed">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-text">En tránsito hacia almacén</span>
+                </div>
+                <div class="timeline-step active">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-text">En reparto a domicilio</span>
+                </div>
+                <div class="timeline-step">
+                  <div class="timeline-dot"></div>
+                  <span class="timeline-text">Entregado</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Pricing Section ================= -->
+    <section class="pricing-section" id="precios">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-subtitle">Planes Flexibles</span>
+          <h2 class="section-title">Elige el plan ideal para tu negocio</h2>
+          <p class="section-desc">Todos los planes incluyen acceso a nuestras funciones principales y se adaptan a tu volumen de despachos.</p>
+        </div>
+
+        <!-- Monthly/Annual Billing Switch -->
+        <div class="pricing-switch-container">
+          <span class="switch-label active" id="labelMonthly">Mensual</span>
+          <div class="switch-control" id="billingSwitch" role="checkbox" aria-checked="false" tabindex="0">
+            <div class="switch-handle"></div>
+          </div>
+          <span class="switch-label" id="labelYearly">Anual</span>
+          <span class="switch-badge">Ahorra 20%</span>
+        </div>
+
+        <!-- Pricing Cards Grid -->
+        <div class="pricing-grid">
+          <!-- Plan 1: Gratis -->
+          <div class="pricing-card">
+            <div class="pricing-card-header">
+              <span class="plan-name">Gratis</span>
+              <p class="plan-desc">Ideal para comenzar a probar la plataforma.</p>
+              <div class="plan-price-container">
+                <span class="plan-currency">US$</span>
+                <span class="plan-price" id="priceGratis">0</span>
+                <span class="plan-period">/mes</span>
+              </div>
+            </div>
+
+            <ul class="pricing-features-list">
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>100 envíos / mes</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>1 usuario</span>
+              </li>
+              <li class="pricing-feature-item">
+                <!-- Cross icon -->
+                <svg class="feature-cross-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <span>Notificaciones por email</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Rastreo básico</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Soporte por email</span>
+              </li>
+            </ul>
+
+            <div class="pricing-btn-wrapper">
+              <button class="btn btn-secondary pricing-btn">Comenzar gratis</button>
+            </div>
+          </div>
+
+          <!-- Plan 2: Básico -->
+          <div class="pricing-card">
+            <div class="pricing-card-header">
+              <span class="plan-name">Básico</span>
+              <p class="plan-desc">Para pequeños negocios en crecimiento.</p>
+              <div class="plan-price-container">
+                <span class="plan-currency">US$</span>
+                <span class="plan-price" id="priceBasico">5</span>
+                <span class="plan-period">/mes</span>
+              </div>
+            </div>
+
+            <ul class="pricing-features-list">
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>500 envíos / mes</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>1 usuario</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Notificaciones por email</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Panel básico</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Soporte por email</span>
+              </li>
+            </ul>
+
+            <div class="pricing-btn-wrapper">
+              <button class="btn btn-secondary pricing-btn">Elegir plan</button>
+            </div>
+          </div>
+
+          <!-- Plan 3: Profesional (Highlighted Featured Card) -->
+          <div class="pricing-card featured">
+            <div class="pricing-card-header">
+              <span class="plan-name">Profesional</span>
+              <p class="plan-desc">Para negocios y empresas en expansión.</p>
+              <div class="plan-price-container">
+                <span class="plan-currency">US$</span>
+                <span class="plan-price" id="priceProfesional">15</span>
+                <span class="plan-period">/mes</span>
+              </div>
+            </div>
+
+            <ul class="pricing-features-list">
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>5,000 envíos / mes</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>5 usuarios</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Notificaciones avanzadas</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Personalización con IA</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Reportes y estadísticas</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Soporte prioritario</span>
+              </li>
+            </ul>
+
+            <div class="pricing-btn-wrapper">
+              <button class="btn pricing-btn">Elegir plan</button>
+            </div>
+          </div>
+
+          <!-- Plan 4: Empresarial -->
+          <div class="pricing-card">
+            <div class="pricing-card-header">
+              <span class="plan-name">Empresarial</span>
+              <p class="plan-desc">Para grandes volúmenes y corporativos.</p>
+              <div class="plan-price-container">
+                <span class="plan-currency">US$</span>
+                <span class="plan-price" id="priceEmpresarial">30</span>
+                <span class="plan-period">/mes</span>
+              </div>
+            </div>
+
+            <ul class="pricing-features-list">
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Envíos ilimitados</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Usuarios ilimitados</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Notificaciones personalizadas</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Personalización con IA</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Integraciones API</span>
+              </li>
+              <li class="pricing-feature-item">
+                <svg class="feature-check-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                <span>Soporte 24/7 dedicado</span>
+              </li>
+            </ul>
+
+            <div class="pricing-btn-wrapper">
+              <button class="btn btn-secondary pricing-btn">Elegir plan</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Social Proof Marquee ================= -->
+    <section class="social-proof-section">
+      <div class="container marquee-container">
+        <span class="marquee-label">Empresas que confían en Trackly</span>
+        <div class="marquee-wrapper">
+          <div class="marquee-content" id="marqueeContent">
+            <!-- Brand 2: Logistic RD -->
+            <span class="logo-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 4px;">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+              </svg>
+              <strong>LOGISTIC RD</strong>
+            </span>
+            
+            <!-- Brand 3: Pack & Go Courier -->
+            <span class="logo-item" style="font-style: italic;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 4px;">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" />
+              </svg>
+              <strong>PACK & GO</strong>
+            </span>
+            
+            <!-- Brand 4: Global Delivery -->
+            <span class="logo-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 4px;">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 2a14.5 14.5 0 000 20 14.5 14.5 0 000-20M2 12h20" />
+              </svg>
+              <strong>GLOBAL DELIVERY</strong>
+            </span>
+            
+            <!-- Brand 5: Rápido Envíos -->
+            <span class="logo-item">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 4px;">
+                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+              </svg>
+              <strong>RÁPIDO ENVÍOS</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQs Section (Accordion) ================= -->
+    <section class="faq-section" id="preguntas-frecuentes">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-subtitle">Preguntas frecuentes</span>
+          <h2 class="section-title">¿Tienes alguna duda?</h2>
+          <p class="section-desc">Resolvemos las preguntas más comunes sobre la integración logísticas de Trackly.</p>
+        </div>
+
+        <div class="faq-list">
+          <!-- FAQ 1 -->
+          <div class="faq-item">
+            <div class="faq-header">
+              <span class="faq-question">¿Puedo cambiar de plan en cualquier momento?</span>
+              <svg class="faq-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+            <div class="faq-body">
+              <div class="faq-content">
+                Sí, puedes actualizar, degradar o cancelar tu suscripción en cualquier momento directamente desde el panel de control de tu cuenta de forma 100% autónoma. No hay contratos forzosos.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 2 -->
+          <div class="faq-item">
+            <div class="faq-header">
+              <span class="faq-question">¿Qué métodos de pago aceptan?</span>
+              <svg class="faq-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+            <div class="faq-body">
+              <div class="faq-content">
+                Aceptamos la mayoría de las tarjetas de crédito y débito principales a nivel mundial (Visa, Mastercard, American Express, Discover), así como PayPal y transferencias bancarias directas para planes corporativos empresariales.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 3 -->
+          <div class="faq-item">
+            <div class="faq-header">
+              <span class="faq-question">¿Puedo personalizar mi página de rastreo con mi marca?</span>
+              <svg class="faq-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+            <div class="faq-body">
+              <div class="faq-content">
+                ¡Absolutamente! Con la personalización por Inteligencia Artificial (disponible desde nuestro plan Profesional), puedes subir tu logotipo, definir tus colores institucionales y la plataforma creará una página de rastreo completamente integrada que se verá idéntica a tu propio sitio web.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Logistics Carousel Section ================= -->
+    <section class="logistics-carousel-section" id="galeria">
+      <div class="container">
+        <div class="carousel-header">
+          <div class="section-badge">Nuestra Operacion</div>
+          <h2 class="carousel-title">Logística de clase mundial,<br>en cada etapa del envío</h2>
+          <p class="carousel-subtitle">Desde almacenamiento inteligente hasta entrega en puerta, gestionamos cada detalle con precisión y tecnología.</p>
+        </div>
+
+        <div class="carousel-outer" id="logisticsCarousel">
+          <div class="carousel-track-wrapper">
+            <div class="carousel-track" id="carouselTrack">
+
+              <!-- Slide 1 -->
+              <div class="carousel-slide">
+                <img src="images/carousel_1.png" alt="Centro de distribución logístico moderno" loading="lazy">
+                <div class="carousel-slide-overlay"></div>
+                <div class="carousel-caption">
+                  <div class="carousel-caption-label">Almacenamiento</div>
+                  <div class="carousel-caption-title">Centros de distribución de alto rendimiento</div>
+                  <div class="carousel-caption-desc">Infraestructura optimizada para gestionar miles de pedidos diarios con máxima eficiencia.</div>
+                </div>
+              </div>
+
+              <!-- Slide 2 -->
+              <div class="carousel-slide">
+                <img src="images/carousel_2.png" alt="Flota de transporte y logística de envíos" loading="lazy">
+                <div class="carousel-slide-overlay"></div>
+                <div class="carousel-caption">
+                  <div class="carousel-caption-label">Transporte</div>
+                  <div class="carousel-caption-title">Red de transporte conectada en tiempo real</div>
+                  <div class="carousel-caption-desc">Seguimiento GPS y rutas optimizadas por IA para entregas rápidas y puntuales.</div>
+                </div>
+              </div>
+
+              <!-- Slide 3 -->
+              <div class="carousel-slide">
+                <img src="images/carousel_3.png" alt="Tecnología de rastreo y entrega de paquetes" loading="lazy">
+                <div class="carousel-slide-overlay"></div>
+                <div class="carousel-caption">
+                  <div class="carousel-caption-label">Entrega Final</div>
+                  <div class="carousel-caption-title">Última milla con tecnología de vanguardia</div>
+                  <div class="carousel-caption-desc">Notificaciones automáticas, confirmación de entrega y satisfacción garantizada al destinatario.</div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Navigation Arrows -->
+          <button class="carousel-arrow carousel-arrow-left" id="carouselPrev" aria-label="Imagen anterior">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+          </button>
+          <button class="carousel-arrow carousel-arrow-right" id="carouselNext" aria-label="Siguiente imagen">
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Dot Indicators -->
+        <div class="carousel-dots" id="carouselDots">
+          <button class="carousel-dot active" data-index="0" aria-label="Ir a imagen 1"></button>
+          <button class="carousel-dot" data-index="1" aria-label="Ir a imagen 2"></button>
+          <button class="carousel-dot" data-index="2" aria-label="Ir a imagen 3"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Final CTA Section ================= -->
+    <section class="cta-section" id="contacto">
+      <div class="container">
+        <div class="cta-card">
+          <!-- Text Content -->
+          <div class="cta-content">
+            <h2 class="cta-title">¿Listo para llevar tu logística al siguiente nivel?</h2>
+            <p class="cta-desc">Únete a miles de negocios que ya impulsan su tasa de satisfacción y automatizan su servicio al cliente con Trackly.</p>
+            <div style="margin-top: 10px;">
+              <a href="#precios" class="btn btn-primary btn-lg">Comenzar ahora</a>
+            </div>
+          </div>
+
+          <!-- Beautiful 3D Graphic Generated Image -->
+          <div class="cta-visual">
+            <img src="images/cta_box.png" alt="Futuristic 3D Package" class="cta-img">
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= Footer ================= -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <!-- Brand Column -->
+      <div class="footer-brand">
+        <div class="logo-container" style="margin-bottom: 8px;">
+          <img src="images/logo.jpg" alt="Trackly Logo" class="logo-img">
+          <span class="logo-text" style="color: var(--white);">
+            <span class="dark-part" style="color: var(--white);">Track</span><span class="orange-part">ly</span>
+          </span>
+        </div>
+        <p class="footer-brand-desc">Plataforma de rastreo inteligente para empresas que quieren crecer.</p>
+        <div class="footer-socials">
+          <a href="#" class="social-icon" aria-label="Facebook">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M9 8H7v3h2v9h3v-9h3l.5-3H12V6c0-.88.39-1 1-1h2V2h-3c-2.9 0-5 1.55-5 4.5V8z"/></svg>
+          </a>
+          <a href="#" class="social-icon" aria-label="Twitter">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+          </a>
+          <a href="#" class="social-icon" aria-label="Instagram">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Links Col 1 -->
+      <div>
+        <h4 class="footer-column-title">Producto</h4>
+        <ul class="footer-menu">
+          <li><a href="#funciones" class="footer-link">Funciones</a></li>
+          <li><a href="#precios" class="footer-link">Precios</a></li>
+          <li><a href="#" class="footer-link">Integraciones</a></li>
+          <li><a href="#" class="footer-link">Actualizaciones</a></li>
+        </ul>
+      </div>
+
+      <!-- Links Col 2 -->
+      <div>
+        <h4 class="footer-column-title">Recursos</h4>
+        <ul class="footer-menu">
+          <li><a href="#" class="footer-link">Blog</a></li>
+          <li><a href="#" class="footer-link">Guías</a></li>
+          <li><a href="#preguntas-frecuentes" class="footer-link">Preguntas frecuentes</a></li>
+          <li><a href="#" class="footer-link">Centro de ayuda</a></li>
+        </ul>
+      </div>
+
+      <!-- Links Col 3 -->
+      <div>
+        <h4 class="footer-column-title">Empresa</h4>
+        <ul class="footer-menu">
+          <li><a href="#" class="footer-link">Nosotros</a></li>
+          <li><a href="#" class="footer-link">Contacto</a></li>
+          <li><a href="#" class="footer-link">Términos y condiciones</a></li>
+          <li><a href="#" class="footer-link">Política de privacidad</a></li>
+        </ul>
+      </div>
+
+      <!-- Links Col 4 -->
+      <div>
+        <h4 class="footer-column-title">Contacto</h4>
+        <div class="footer-contact-info">
+          <div class="contact-item">
+            <svg class="contact-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/></svg>
+            <span>info@trackly.com</span>
+          </div>
+          <div class="contact-item">
+            <svg class="contact-icon" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/></svg>
+            <span>+1 (809) 123-4567</span>
+          </div>
+          <div class="contact-item">
+            <svg class="contact-icon" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+            <span>Santo Domingo, RD</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Footer Bar -->
+    <div class="container footer-bottom">
+      <div class="footer-bottom-left">
+        <span>© 2026 Trackly. Todos los derechos reservados.</span>
+        <!-- Payment Methods Row -->
+        <div class="footer-payment-methods">
+          <span class="payment-label">Aceptamos:</span>
+          <!-- Visa -->
+          <svg class="payment-icon" viewBox="0 0 780 500" xmlns="http://www.w3.org/2000/svg" aria-label="Visa">
+            <rect width="780" height="500" rx="20" fill="#fff" stroke="#E2E8F0" stroke-width="4"/>
+            <path d="M293.2 348.7l33.4-195.8h53.4l-33.4 195.8H293.2zm246.8-191c-10.6-4-27.2-8.3-47.9-8.3-52.8 0-90 26.6-90.2 64.7-.3 28.2 26.6 43.9 46.9 53.3 20.9 9.6 27.9 15.8 27.8 24.4-.2 13.2-16.7 19.2-32.1 19.2-21.4 0-32.8-3-50.4-10.2l-7-3.2-7.5 44c12.5 5.5 35.7 10.2 59.7 10.4 56.2 0 92.7-26.3 93.2-67C533 259.3 518 244.8 490.7 233c-16-8-25.8-13.3-25.7-21.4.1-7.2 8.3-14.8 26.2-14.8 15-0.2 25.8 3 34.2 6.4l4.1 1.9 6.5-45.5zm85.6 121.4h44l7.1 27h49.5l-43.2-195.8h-41.2c-12.8 0-22.3 3.5-27.9 16.2L512 348.7h56.2l8.4-23.6zm14.4-56.8l18.3-47.2 6.3-17.2 3.6 15.5 10.6 48.9h-38.8zM241 152.9l-52.3 133.5-5.6-27.1L165.5 170c-3.1-10.2-12.2-16.2-23-16.7H69.8l-.8 3.6c18.7 4.5 35.2 11.1 49.3 19.2l46.8 167.6h56.6l84.3-191H241z" fill="#1A1F71"/>
+          </svg>
+          <!-- Mastercard -->
+          <svg class="payment-icon" viewBox="0 0 780 500" xmlns="http://www.w3.org/2000/svg" aria-label="Mastercard">
+            <rect width="780" height="500" rx="20" fill="#fff" stroke="#E2E8F0" stroke-width="4"/>
+            <circle cx="312" cy="250" r="140" fill="#EB001B"/>
+            <circle cx="468" cy="250" r="140" fill="#F79E1B"/>
+            <path d="M390 138.8c-35.4 28-58 71.5-58 120.2s22.6 92.2 58 120.2c35.4-28 58-71.5 58-120.2s-22.6-92.2-58-120.2z" fill="#FF5F00"/>
+          </svg>
+          <!-- American Express -->
+          <svg class="payment-icon" viewBox="0 0 780 500" xmlns="http://www.w3.org/2000/svg" aria-label="American Express">
+            <rect width="780" height="500" rx="20" fill="#006FCF"/>
+            <path d="M0 0h780v500H0z" fill="#006FCF" rx="20"/>
+            <text x="390" y="260" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="100" font-weight="800" fill="#fff" letter-spacing="4">AMEX</text>
+            <path d="M40 190h700v4H40zm0 116h700v4H40z" fill="rgba(255,255,255,0.25)"/>
+          </svg>
+          <!-- PayPal -->
+          <svg class="payment-icon" viewBox="0 0 780 500" xmlns="http://www.w3.org/2000/svg" aria-label="PayPal">
+            <rect width="780" height="500" rx="20" fill="#fff" stroke="#E2E8F0" stroke-width="4"/>
+            <path d="M491.4 175.3c-5.5-61-48.4-83.9-108.8-83.9H254.8c-10 0-18.4 7.2-20 17l-52.2 331c-1.1 7.1 4.4 13.5 11.6 13.5h84.6l-5.8 37c-1 6.2 3.8 11.8 10.1 11.8h71c8.7 0 16.1-6.3 17.4-14.9l.7-3.7 13.7-87 .9-4.8c1.3-8.6 8.7-14.9 17.4-14.9h11c71 0 126.6-28.8 142.8-112.2 6.8-34.8 3.3-63.9-14.7-84.4-5.4-6.2-12.2-11.2-20.1-15.1" fill="#009CDE"/>
+            <path d="M491.4 175.3c-5.5-61-48.4-83.9-108.8-83.9H254.8c-10 0-18.4 7.2-20 17L182.6 440c-1.1 7.1 4.4 13.5 11.6 13.5h84.6l21.2-134.4-.7 4.2c1.6-9.8 10-17 20-17h41.6c81.8 0 145.8-33.2 164.5-129.3.6-2.8 1-5.6 1.5-8.3-2.4-1.2-2.4-1.2 0 0-5.6-23.6-25.1-37.7-35.5-43.4" fill="#012169"/>
+            <path d="M301.2 175.1c.8-5 4-9.2 8.4-11.5 2-1 4.2-1.6 6.5-1.6h94.3c11.2 0 21.6.7 31.1 2.2 2.7.4 5.3.9 7.8 1.5 2.5.6 5 1.3 7.3 2.1 1.2.4 2.3.8 3.4 1.3 4.4 1.8 8.4 4 12 6.5 5.5-61-48.4-83.9-108.8-83.9H235c-10 0-18.4 7.2-20 17L162.7 440c-1.1 7.1 4.4 13.5 11.6 13.5h84.6l21.2-134.4 21.1-144" fill="#003087"/>
+          </svg>
+        </div>
+      </div>
+      
+      <!-- Styled Custom Language Selector Dropdown -->
+      <div class="lang-selector">
+        <button class="lang-btn">
+          <!-- Globe icon instead of flags -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 14px; height: 14px; margin-right: 4px; vertical-align: middle;"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+          Español
+          <svg class="lang-chevron" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+          </svg>
+        </button>
+        <ul class="lang-dropdown">
+          <li class="lang-item"><a href="#">English</a></li>
+          <li class="lang-item"><a href="#">Español</a></li>
+          <li class="lang-item"><a href="#">Português</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= Checkout Modal (PayPal Integration) ================= -->
+  <div class="modal-overlay" id="checkoutModal">
+    <div class="checkout-modal-card">
+      <button class="modal-close-btn" id="closeCheckoutBtn" aria-label="Cerrar pasarela">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="width: 18px; height: 18px;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+      
+      <div class="checkout-modal-header">
+        <span class="checkout-badge">Pago Seguro</span>
+        <h3 class="checkout-modal-title">Confirmar tu suscripción</h3>
+        <p class="checkout-modal-desc">Estás a un paso de automatizar tu logística con Trackly.</p>
+      </div>
+      
+      <!-- Checkout Details Grid -->
+      <div class="checkout-details-box">
+        <div class="checkout-line">
+          <span class="detail-label">Plan seleccionado:</span>
+          <span class="detail-value" id="checkoutPlanName">Profesional</span>
+        </div>
+        <div class="checkout-line">
+          <span class="detail-label">Facturación:</span>
+          <span class="detail-value" id="checkoutPlanBilling">Mensual</span>
+        </div>
+        <hr class="checkout-divider">
+        <div class="checkout-line total-line">
+          <span class="detail-label">Total a pagar:</span>
+          <span class="detail-value" id="checkoutPlanPrice">US$ 15.00</span>
+        </div>
+      </div>
+      
+      <!-- PayPal Button Container -->
+      <div class="paypal-container">
+        <div id="paypal-button-container"></div>
+      </div>
+      
+      <p class="checkout-footer-notice">
+        <svg viewBox="0 0 20 20" fill="currentColor" style="width: 12px; height: 12px; vertical-align: middle; margin-right: 2px;">
+          <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+        </svg>
+        Conexión cifrada SSL de 256 bits.
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= JavaScript Lógica ================= -->
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>
+    if (window.location.protocol === 'file:') {
+      const pathParts = window.location.pathname.split('/trackly/');
+      const relativePath = pathParts.length > 1 ? pathParts[1] : '';
+      window.location.href = 'http://localhost:3000/' + relativePath;
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Trackly SaaS</title>
+  <link rel="icon" type="image/jpg" href="../images/logo.jpg">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <style>
+    /* ====== Premium Dashboard Enhancements ====== */
+
+    /* Animated counter keyframe */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 43, 0); }
+      50%      { box-shadow: 0 0 20px 4px rgba(255, 107, 43, 0.12); }
+    }
+
+    .db-content > * {
+      animation: fadeInUp 0.5s ease both;
+    }
+    .db-content > *:nth-child(1) { animation-delay: 0.05s; }
+    .db-content > *:nth-child(2) { animation-delay: 0.12s; }
+    .db-content > *:nth-child(3) { animation-delay: 0.19s; }
+    .db-content > *:nth-child(4) { animation-delay: 0.26s; }
+    .db-content > *:nth-child(5) { animation-delay: 0.33s; }
+    .db-content > *:nth-child(6) { animation-delay: 0.40s; }
+
+    /* ── Stat Card Gradients ── */
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .stat-card > * { position: relative; z-index: 1; }
+
+    .stat-card--total::before  { background: linear-gradient(135deg, rgba(59,130,246,0.12) 0%, rgba(255,107,43,0.08) 100%); }
+    .stat-card--active::before { background: linear-gradient(135deg, rgba(255,107,43,0.14) 0%, rgba(234,179,8,0.08) 100%); }
+    .stat-card--delivered::before { background: linear-gradient(135deg, rgba(34,197,94,0.14) 0%, rgba(59,130,246,0.06) 100%); }
+    .stat-card--plan::before   { background: linear-gradient(135deg, rgba(168,85,247,0.14) 0%, rgba(236,72,153,0.06) 100%); }
+
+    /* ── Quick Actions Grid ── */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .quick-action-card {
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-xl);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--white);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      cursor: pointer;
+    }
+    .quick-action-card:hover {
+      transform: scale(1.03);
+      border-color: var(--primary);
+      box-shadow: 0 0 24px rgba(255,107,43,0.15), 0 12px 36px rgba(0,0,0,0.25);
+    }
+    .quick-action-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: rgba(255,107,43,0.1);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .quick-action-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--white);
+      margin: 0;
+    }
+    .quick-action-card p {
+      font-size: 12px;
+      color: var(--gray-400);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* ── Weekly Activity Chart ── */
+    .chart-container {
+      width: 100%;
+      overflow: hidden;
+    }
+    .chart-container svg {
+      width: 100%;
+      display: block;
+    }
+    .chart-bar {
+      transition: opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .chart-bar:hover {
+      opacity: 0.8;
+    }
+    .chart-tooltip {
+      position: absolute;
+      background: rgba(0,0,0,0.88);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--white);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+    .chart-label {
+      font-size: 11px;
+      fill: var(--gray-400);
+      font-family: 'Inter', sans-serif;
+    }
+    .chart-grid-line {
+      stroke: rgba(255,255,255,0.04);
+      stroke-width: 1;
+    }
+
+    /* ── Activity Timeline ── */
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .timeline-item {
+      display: flex;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      align-items: flex-start;
+      transition: background 0.2s ease;
+    }
+    .timeline-item:last-child {
+      border-bottom: none;
+    }
+    .timeline-item:hover {
+      background: rgba(255,255,255,0.015);
+      border-radius: var(--radius-md);
+    }
+    .timeline-dot-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 3px;
+      flex-shrink: 0;
+    }
+    .timeline-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px rgba(255,107,43,0.35);
+      flex-shrink: 0;
+    }
+    .timeline-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .timeline-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+    .timeline-code {
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--primary);
+    }
+    .timeline-status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .timeline-notes {
+      font-size: 13px;
+      color: var(--gray-400);
+      margin-bottom: 4px;
+    }
+    .timeline-meta {
+      font-size: 11px;
+      color: rgba(255,255,255,0.3);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .timeline-meta svg {
+      width: 12px;
+      height: 12px;
+      opacity: 0.5;
+    }
+    .timeline-empty {
+      text-align: center;
+      color: var(--gray-400);
+      padding: 32px 0;
+      font-size: 13px;
+    }
+
+    /* ── Two-Column Layout for Chart + Timeline ── */
+    .dashboard-grid-bottom {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    @media (max-width: 900px) {
+      .dashboard-grid-bottom {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ── Section Titles ── */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .section-heading h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--white);
+      margin: 0;
+    }
+    .section-heading .heading-line {
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.06);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="db-wrapper">
+    <!-- Sidebar Navigation -->
+    <aside class="db-sidebar" id="sidebar">
+      <div class="db-sidebar-header">
+        <a href="../index.html" class="auth-logo">
+          <img src="../images/logo.jpg" alt="Trackly Logo" class="auth-logo-img">
+          <span class="auth-logo-text">
+            <span class="dark-part" style="color:var(--white);">Track</span><span class="orange-part">ly</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="db-nav">
+        <a href="index.html" class="db-nav-item active">
+          <!-- Grid Icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1"/>
+            <rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/>
+            <rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          Dashboard
+        </a>
+        <a href="shipments.html" class="db-nav-item">
+          <!-- Truck Icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="3" width="15" height="13" rx="2"/>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/>
+            <circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+          Envíos y Estatus
+        </a>
+        <a href="statuses.html" class="db-nav-item">
+          <!-- List/Queue Icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Estados Personalizados
+        </a>
+        <a href="tracking-designer.html" class="db-nav-item">
+          <!-- Palette/Brush Icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 14.7255 3.09032 17.1962 4.85857 19C5.32131 19.475 6.09677 19.3496 6.41725 18.784C6.73262 18.2274 6.64332 17.5186 6.18241 17.0577C5.43714 16.3125 5 15.2448 5 14C5 11.2386 7.23858 9 10 9H11C11.5523 9 12 8.55228 12 8V5C12 4.44772 12.4477 4 13 4C15.7614 4 18 6.23858 18 9C18 10.1046 17.1046 11 16 11C14.8954 11 14 11.8954 14 13C14 14.1046 14.8954 15 16 15C18.7614 15 21 17.2386 21 20C21 20.5523 20.5523 21 20 21H12"/>
+          </svg>
+          Diseño de Rastreo
+        </a>
+        <a href="settings.html" class="db-nav-item">
+          <!-- Cog Icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Integraciones y Plan
+        </a>
+        <a href="#" class="db-nav-item" id="logoutBtn" style="margin-top: auto; color: #ef4444;">
+          <!-- Logout Icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Cerrar Sesión
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Container -->
+    <main class="db-main">
+      <!-- Header -->
+      <header class="db-header">
+        <div>
+          <h1 style="font-size: 20px; font-weight: 800;" id="welcomeTitle">Bienvenido, Cargando...</h1>
+        </div>
+
+        <div class="db-user-section">
+          <!-- Dynamic Plan Badge display -->
+          <div id="planBadgeContainer">
+            <!-- Populated dynamically: Shield, Sword, Crown or Gem SVG -->
+          </div>
+
+          <div style="text-align: right;">
+            <div style="font-size: 14px; font-weight: 600;" id="userCompany">Empresa Logística</div>
+            <div style="font-size: 11px; color: var(--gray-400);" id="userEmail">admin@empresa.com</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <div class="db-content">
+        <!-- Stats Widgets -->
+        <div class="grid-stats">
+          <div class="stat-card stat-card--total">
+            <div>
+              <span class="stat-label">Envíos Totales</span>
+              <div class="stat-number" id="statTotal">0</div>
+            </div>
+            <div class="stat-icon">
+              <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="stat-card stat-card--active">
+            <div>
+              <span class="stat-label">En Tránsito / Activos</span>
+              <div class="stat-number" id="statActive">0</div>
+            </div>
+            <div class="stat-icon" style="background: rgba(255, 107, 43, 0.1); color: var(--primary);">
+              <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="stat-card stat-card--delivered">
+            <div>
+              <span class="stat-label">Entregados con Éxito</span>
+              <div class="stat-number" id="statDelivered">0</div>
+            </div>
+            <div class="stat-icon" style="background: rgba(34, 197, 94, 0.1); color: #22c55e;">
+              <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                <polyline points="22 4 12 14.01 9 11.01"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="stat-card stat-card--plan">
+            <div>
+              <span class="stat-label">Plan de Cuenta</span>
+              <div class="stat-number" id="statPlan" style="font-size: 20px; text-transform: uppercase; color: var(--primary); margin-top: 14px;">Gratis</div>
+            </div>
+            <div class="stat-icon" style="background: rgba(168, 85, 247, 0.1); color: #a855f7;">
+              <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                <polyline points="2 17 12 22 22 17"/>
+                <polyline points="2 12 12 17 22 12"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <a href="shipments.html" class="quick-action-card">
+            <div class="quick-action-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </div>
+            <h3>Crear Envío</h3>
+            <p>Registra un nuevo paquete y genera un código de rastreo único.</p>
+          </a>
+          <a href="tracking-designer.html" class="quick-action-card">
+            <div class="quick-action-icon" style="background: rgba(139,92,246,0.1); color: #8b5cf6;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+            </div>
+            <h3>Diseñar Portal</h3>
+            <p>Personaliza colores, logo y apariencia de tu página de rastreo.</p>
+          </a>
+          <a href="statuses.html" class="quick-action-card">
+            <div class="quick-action-icon" style="background: rgba(234,179,8,0.1); color: #eab308;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+            </div>
+            <h3>Gestionar Estados</h3>
+            <p>Crea y edita los estados de seguimiento de tus envíos.</p>
+          </a>
+          <a href="settings.html" class="quick-action-card">
+            <div class="quick-action-icon" style="background: rgba(59,130,246,0.1); color: #3b82f6;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 5.18 15H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9 1.65 1.65 0 0 0 4.27 7.18l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </div>
+            <h3>Configurar Integraciones</h3>
+            <p>Conecta servicios externos y administra tu plan de cuenta.</p>
+          </a>
+        </div>
+
+        <!-- Chart + Activity Timeline Row -->
+        <div class="dashboard-grid-bottom">
+          <!-- Weekly Activity Chart -->
+          <div class="panel-card" style="margin-bottom: 0;">
+            <div class="section-heading">
+              <h2>Actividad Semanal</h2>
+              <div class="heading-line"></div>
+            </div>
+            <div class="chart-container" id="weeklyChartContainer" style="position: relative; min-height: 200px;">
+              <p style="text-align:center; color: var(--gray-400); padding: 60px 0; font-size: 13px;">Cargando gráfica...</p>
+            </div>
+            <div class="chart-tooltip" id="chartTooltip"></div>
+          </div>
+
+          <!-- Activity Timeline -->
+          <div class="panel-card" style="margin-bottom: 0;">
+            <div class="section-heading">
+              <h2>Actividad Reciente</h2>
+              <div class="heading-line"></div>
+            </div>
+            <div class="timeline-list" id="activityTimeline">
+              <p class="timeline-empty">Cargando actividad...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Express Tracking Test Card -->
+        <div class="panel-card" style="margin-bottom: 24px;">
+          <h2 class="panel-title" style="border-left: 3px solid var(--primary); padding-left: 10px; margin-bottom: 12px;">Probar Experiencia de Rastreo</h2>
+          <p style="font-size: 13px; color: var(--gray-400); margin-bottom: 20px;">Ingresa cualquier código de seguimiento creado por tu empresa para previsualizar exactamente cómo verán tus clientes la página de rastreo pública con tus colores corporativos y logotipo.</p>
+          <div style="display: flex; gap: 12px; max-width: 580px;">
+            <input type="text" id="expressTrackCode" class="db-input" placeholder="Ej: TRK-ABCD-EFGH" style="text-transform: uppercase; font-family: monospace; font-weight:700;">
+            <button class="btn btn-primary" id="expressTrackBtn" style="padding: 0 24px; white-space: nowrap;">Probar Portal</button>
+          </div>
+        </div>
+
+        <!-- Recent Shipments Table -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Envíos Registrados Recientemente</h2>
+            <a href="shipments.html" class="btn btn-primary" style="padding: 10px 18px; font-size: 13px;">Crear Envío</a>
+          </div>
+
+          <div class="db-table-wrapper">
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th>Código</th>
+                  <th>Destinatario</th>
+                  <th>Origen</th>
+                  <th>Destino</th>
+                  <th>Estatus</th>
+                  <th>Fecha de Creación</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="recentShipmentsTable">
+                <tr>
+                  <td colspan="7" style="text-align: center; color: var(--gray-400); padding: 40px 0;">Cargando registros...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ── Animated Counter Utility ──
+    function animateCounter(el, target, duration = 1200) {
+      if (typeof target !== 'number' || isNaN(target)) {
+        el.textContent = target;
+        return;
+      }
+      const start = 0;
+      const startTime = performance.now();
+      function update(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease-out cubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(start + (target - start) * eased);
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    // ── Weekly Chart Renderer ──
+    function renderWeeklyChart(recentData) {
+      const container = document.getElementById('weeklyChartContainer');
+      const tooltip = document.getElementById('chartTooltip');
+
+      // Build full 7-day map
+      const dayMap = {};
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().split('T')[0];
+        dayMap[key] = 0;
+      }
+      (recentData || []).forEach(r => { if (dayMap.hasOwnProperty(r.date)) dayMap[r.date] = r.count; });
+
+      const entries = Object.entries(dayMap);
+      const maxCount = Math.max(...entries.map(e => e[1]), 1);
+
+      const svgW = 600, svgH = 220;
+      const padL = 40, padR = 20, padT = 20, padB = 40;
+      const chartW = svgW - padL - padR;
+      const chartH = svgH - padT - padB;
+      const barGap = 12;
+      const barW = (chartW - barGap * (entries.length - 1)) / entries.length;
+
+      const dayNames = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+      let barsHTML = '';
+      let labelsHTML = '';
+
+      // Grid lines
+      const gridSteps = 4;
+      let gridHTML = '';
+      for (let i = 0; i <= gridSteps; i++) {
+        const y = padT + (chartH / gridSteps) * i;
+        gridHTML += `<line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" class="chart-grid-line"/>`;
+        const val = Math.round(maxCount - (maxCount / gridSteps) * i);
+        gridHTML += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" class="chart-label">${val}</text>`;
+      }
+
+      entries.forEach(([date, count], i) => {
+        const x = padL + i * (barW + barGap);
+        const barH = (count / maxCount) * chartH;
+        const y = padT + chartH - barH;
+        const radius = Math.min(barW / 2, 6);
+
+        // Bar with rounded top
+        barsHTML += `
+          <rect class="chart-bar" data-date="${date}" data-count="${count}"
+                x="${x}" y="${y}" width="${barW}" height="${barH}"
+                rx="${radius}" ry="${radius}"
+                fill="url(#barGradient)" />`;
+
+        // Day label
+        const dayDate = new Date(date + 'T12:00:00');
+        const dayLabel = dayNames[dayDate.getDay()];
+        const dateLabel = dayDate.getDate();
+        labelsHTML += `<text x="${x + barW / 2}" y="${svgH - 8}" text-anchor="middle" class="chart-label">${dayLabel} ${dateLabel}</text>`;
+      });
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="barGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="hsl(26, 100%, 55%)" />
+              <stop offset="100%" stop-color="hsl(26, 100%, 42%)" />
+            </linearGradient>
+          </defs>
+          ${gridHTML}
+          ${barsHTML}
+          ${labelsHTML}
+        </svg>`;
+
+      // Tooltip logic
+      container.querySelectorAll('.chart-bar').forEach(bar => {
+        bar.addEventListener('mouseenter', (e) => {
+          const date = bar.getAttribute('data-date');
+          const count = bar.getAttribute('data-count');
+          const formatted = new Date(date + 'T12:00:00').toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+          tooltip.innerHTML = `<strong>${formatted}</strong><br>${count} envío${count != 1 ? 's' : ''}`;
+          tooltip.classList.add('visible');
+        });
+        bar.addEventListener('mousemove', (e) => {
+          const rect = container.getBoundingClientRect();
+          tooltip.style.left = (e.clientX - rect.left + 12) + 'px';
+          tooltip.style.top = (e.clientY - rect.top - 40) + 'px';
+        });
+        bar.addEventListener('mouseleave', () => {
+          tooltip.classList.remove('visible');
+        });
+      });
+    }
+
+    // ── Activity Timeline Renderer ──
+    function renderTimeline(events) {
+      const container = document.getElementById('activityTimeline');
+
+      if (!events || events.length === 0) {
+        container.innerHTML = `
+          <div class="timeline-empty">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 10px; display:block; opacity:0.3;">
+              <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+            </svg>
+            No hay actividad reciente. Crea tu primer envío para ver eventos aquí.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = events.map(ev => {
+        const dateStr = new Date(ev.created_at).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' });
+        const timeStr = new Date(ev.created_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        const color = ev.status_color || '#ff6b2b';
+        return `
+          <div class="timeline-item">
+            <div class="timeline-dot-wrapper">
+              <div class="timeline-dot" style="background: ${color}; box-shadow: 0 0 8px ${color}55;"></div>
+            </div>
+            <div class="timeline-body">
+              <div class="timeline-header">
+                <span class="timeline-code">${ev.tracking_code}</span>
+                <span class="timeline-status" style="background: ${color}20; color: ${color};">${ev.status_name || 'Desconocido'}</span>
+              </div>
+              <div class="timeline-notes">${ev.notes || 'Actualización de estado'}</div>
+              <div class="timeline-meta">
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; vertical-align:middle; margin-right:3px;"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                  ${dateStr} · ${timeStr}
+                </span>
+                ${ev.location ? `<span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline; vertical-align:middle; margin-right:3px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  ${ev.location}
+                </span>` : ''}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ── Main Init ──
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Elements
+      const welcomeTitle = document.getElementById('welcomeTitle');
+      const userCompany = document.getElementById('userCompany');
+      const userEmail = document.getElementById('userEmail');
+      const planBadgeContainer = document.getElementById('planBadgeContainer');
+
+      const statTotal = document.getElementById('statTotal');
+      const statActive = document.getElementById('statActive');
+      const statDelivered = document.getElementById('statDelivered');
+      const statPlan = document.getElementById('statPlan');
+      const recentShipmentsTable = document.getElementById('recentShipmentsTable');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      // 1. Check Session & Auth
+      const meRes = await fetch('/api/auth/me');
+      const meData = await meRes.json();
+      
+      if (!meData.loggedIn) {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      if (!meData.user.onboarding_completed) {
+        window.location.href = 'onboarding.html';
+        return;
+      }
+
+      // Populate Header Details
+      welcomeTitle.textContent = `¡Hola de nuevo, ${meData.user.email.split('@')[0]}!`;
+      userCompany.textContent = meData.user.company_name;
+      userEmail.textContent = meData.user.email;
+      statPlan.textContent = meData.user.plan;
+
+      // Render custom Badge Icon
+      const plan = meData.user.plan.toLowerCase();
+      let badgeHTML = '';
+
+      if (plan === 'gratis') {
+        badgeHTML = `
+          <div class="plan-badge plan-badge-gratis" title="Plan Gratis">
+            <!-- Shield Icon -->
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            🛡️ Gratis
+          </div>`;
+      } else if (plan === 'basico' || plan === 'básico') {
+        badgeHTML = `
+          <div class="plan-badge plan-badge-basico" title="Plan Básico">
+            <!-- Sword Icon -->
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;">
+              <line x1="14.5" y1="9.5" x2="21" y2="3"/>
+              <line x1="3" y1="21" x2="9.5" y2="14.5"/>
+              <line x1="10" y1="9" x2="15" y2="14"/>
+              <line x1="9" y1="10" x2="14" y2="15"/>
+            </svg>
+            ⚔️ Básico
+          </div>`;
+      } else if (plan === 'profesional') {
+        badgeHTML = `
+          <div class="plan-badge plan-badge-profesional" title="Plan Profesional">
+            <!-- Crown Icon -->
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;">
+              <path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7z"/>
+              <path d="M3 20h18v2H3z"/>
+            </svg>
+            👑 Pro
+          </div>`;
+      } else if (plan === 'empresarial') {
+        badgeHTML = `
+          <div class="plan-badge plan-badge-empresarial" title="Plan Empresarial">
+            <!-- Diamond Icon -->
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;">
+              <polygon points="6 3 18 3 22 9 12 21 2 9 6 3"/>
+            </svg>
+            💎 Enterprise
+          </div>`;
+      }
+      planBadgeContainer.innerHTML = badgeHTML;
+
+      // 2. Fetch Analytics stats
+      const analyticsRes = await fetch('/api/shipments/analytics');
+      const stats = await analyticsRes.json();
+      
+      // Animated counters
+      animateCounter(statTotal, stats.total || 0);
+
+      // Fetch all shipments to render in table and get status breakdowns
+      const shipmentsRes = await fetch('/api/shipments');
+      const shipments = await shipmentsRes.json();
+
+      let activeCount = 0;
+      let deliveredCount = 0;
+
+      shipments.forEach(s => {
+        const lowerName = s.current_status_name ? s.current_status_name.toLowerCase() : '';
+        if (lowerName.includes('entregado')) {
+          deliveredCount++;
+        } else {
+          activeCount++;
+        }
+      });
+
+      animateCounter(statActive, activeCount);
+      animateCounter(statDelivered, deliveredCount);
+
+      // 3. Render Weekly Chart
+      renderWeeklyChart(stats.recent);
+
+      // 4. Fetch & Render Activity Timeline
+      try {
+        const activityRes = await fetch('/api/dashboard/activity');
+        const activityData = await activityRes.json();
+        renderTimeline(activityData);
+      } catch (e) {
+        renderTimeline([]);
+      }
+
+      // 5. Render Table rows
+      recentShipmentsTable.innerHTML = '';
+      if (shipments.length === 0) {
+        recentShipmentsTable.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; color: var(--gray-400); padding: 40px 0;">No has registrado ningún envío todavía. Crea tu primer código de rastreo en el menú superior.</td>
+          </tr>`;
+      } else {
+        // Take top 6 recent
+        shipments.slice(0, 6).forEach(s => {
+          const dateStr = new Date(s.created_at).toLocaleDateString('es-ES', {
+            day: '2-digit', month: '2-digit', year: 'numeric'
+          });
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong style="color:var(--primary); font-family: monospace;">${s.tracking_code}</strong></td>
+            <td>${s.recipient_name}</td>
+            <td>${s.origin}</td>
+            <td>${s.destination}</td>
+            <td><span class="status-pill" style="background: ${s.current_status_color || '#ff6b2b'}20; color: ${s.current_status_color || '#ff6b2b'};">${s.current_status_name || 'Desconocido'}</span></td>
+            <td>${dateStr}</td>
+            <td><a href="../tracking.html?code=${s.tracking_code}" target="_blank" class="btn btn-outline" style="padding: 6px 12px; font-size: 11px; text-decoration: none;">Ver Pantalla</a></td>
+          `;
+          recentShipmentsTable.appendChild(tr);
+        });
+      }
+
+      // Express tracker testing logic
+      const expressTrackCode = document.getElementById('expressTrackCode');
+      const expressTrackBtn = document.getElementById('expressTrackBtn');
+      if (expressTrackBtn && expressTrackCode) {
+        expressTrackBtn.addEventListener('click', () => {
+          const code = expressTrackCode.value.trim().toUpperCase();
+          if (!code) {
+            alert('Por favor, ingresa un código de rastreo.');
+            return;
+          }
+          window.open(`../tracking.html?code=${code}`, '_blank');
+        });
+        expressTrackCode.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            const code = expressTrackCode.value.trim().toUpperCase();
+            if (code) window.open(`../tracking.html?code=${code}`, '_blank');
+          }
+        });
+      }
+
+      // Logout handler
+      logoutBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const logoutRes = await fetch('/api/auth/logout');
+        if (logoutRes.ok) {
+          window.location.href = '../login.html';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

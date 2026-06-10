@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>
+    if (window.location.protocol === 'file:') {
+      const pathParts = window.location.pathname.split('/trackly/');
+      const relativePath = pathParts.length > 1 ? pathParts[1] : '';
+      window.location.href = 'http://localhost:3000/' + relativePath;
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajustes e Integraciones | Trackly SaaS</title>
+  <link rel="icon" type="image/jpg" href="../images/logo.jpg">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+  
+  <!-- PayPal Smart Payment Buttons SDK (Live Client ID integration) -->
+  <script src="https://www.paypal.com/sdk/js?client-id=ASR9UtBQ9C_pRUaUIibKzioYP71rqJSvt6sfL39HliuqCIVVcRGK7pia2bohOJfMQfrO3pSKewfX8_Cq&currency=USD&components=buttons"></script>
+  
+  <style>
+    /* Tab controls */
+    .settings-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 24px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .settings-tab-btn {
+      background: none;
+      border: none;
+      color: var(--gray-400);
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+      border-bottom: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .settings-tab-btn:hover {
+      color: var(--white);
+    }
+
+    .settings-tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeInTab 0.3s ease;
+    }
+
+    @keyframes fadeInTab {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .plan-card-premium {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-xl);
+      padding: 32px 24px;
+      text-align: center;
+      transition: all var(--transition-normal);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .plan-card-premium.active {
+      border-color: var(--primary);
+      background: rgba(255, 107, 43, 0.02);
+      box-shadow: 0 10px 30px rgba(255, 107, 43, 0.08);
+    }
+
+    .plan-card-premium.active::before {
+      content: 'Plan Activo';
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--primary);
+      padding: 4px 8px;
+      border-radius: 12px;
+    }
+
+    .plan-price-large {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--white);
+      margin: 16px 0;
+    }
+
+    .plan-features-list {
+      list-style: none;
+      padding: 0;
+      margin: 24px 0;
+      text-align: left;
+      font-size: 13px;
+      color: var(--gray-300);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .plan-features-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .plan-features-list li svg {
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Checkout overlay wrapper */
+    .checkout-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1001;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .checkout-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .checkout-card {
+      background: #0e0e15;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-xl);
+      padding: 36px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+      position: relative;
+    }
+
+    /* Integration switch styles */
+    .integration-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .integration-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-lg);
+    }
+
+    .integration-logo-title {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .integration-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .switch-toggle {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+    }
+
+    .switch-toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(255,255,255,0.1);
+      transition: .3s;
+      border-radius: 34px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 4px;
+      bottom: 4px;
+      background-color: var(--white);
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    .dns-verification-box {
+      background: rgba(255, 107, 43, 0.05);
+      border: 1px solid rgba(255, 107, 43, 0.15);
+      border-radius: var(--radius-lg);
+      padding: 18px 24px;
+      margin-top: 16px;
+    }
+
+    /* Lock banner for free limits */
+    .tier-lock-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: 8px;
+      color: #fca5a5;
+      font-size: 12px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="db-wrapper">
+    <!-- Sidebar Navigation -->
+    <aside class="db-sidebar">
+      <div class="db-sidebar-header">
+        <a href="../index.html" class="auth-logo">
+          <img src="../images/logo.jpg" alt="Trackly Logo" class="auth-logo-img">
+          <span class="auth-logo-text">
+            <span class="dark-part" style="color:var(--white);">Track</span><span class="orange-part">ly</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="db-nav">
+        <a href="index.html" class="db-nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1"/>
+            <rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/>
+            <rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          Dashboard
+        </a>
+        <a href="shipments.html" class="db-nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="3" width="15" height="13" rx="2"/>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/>
+            <circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+          Envíos y Estatus
+        </a>
+        <a href="statuses.html" class="db-nav-item">
+          <!-- List/Queue Icon -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Estados Personalizados
+        </a>
+        <a href="tracking-designer.html" class="db-nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 14.7255 3.09032 17.1962 4.85857 19C5.32131 19.475 6.09677 19.3496 6.41725 18.784C6.73262 18.2274 6.64332 17.5186 6.18241 17.0577C5.43714 16.3125 5 15.2448 5 14C5 11.2386 7.23858 9 10 9H11C11.5523 9 12 8.55228 12 8V5C12 4.44772 12.4477 4 13 4C15.7614 4 18 6.23858 18 9C18 10.1046 17.1046 11 16 11C14.8954 11 14 11.8954 14 13C14 14.1046 14.8954 15 16 15C18.7614 15 21 17.2386 21 20C21 20.5523 20.5523 21 20 21H12"/>
+          </svg>
+          Diseño de Rastreo
+        </a>
+        <a href="settings.html" class="db-nav-item active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Integraciones y Plan
+        </a>
+        <a href="#" class="db-nav-item" id="logoutBtn" style="margin-top: auto; color: #ef4444;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Cerrar Sesión
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Container -->
+    <main class="db-main">
+      <!-- Header -->
+      <header class="db-header">
+        <div>
+          <h1 style="font-size: 20px; font-weight: 800;">Ajustes de Plataforma</h1>
+        </div>
+
+        <div class="db-user-section">
+          <div id="planBadgeContainer"></div>
+          <div style="text-align: right;">
+            <div style="font-size: 14px; font-weight: 600;" id="userCompany">Cargando...</div>
+            <div style="font-size: 11px; color: var(--gray-400);" id="userEmail">admin@empresa.com</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <div class="db-content">
+        <!-- Settings Tabs -->
+        <div class="settings-tabs">
+          <button class="settings-tab-btn active" data-target="tab-plans">💳 Planes de Suscripción</button>
+          <button class="settings-tab-btn" data-target="tab-logistics">🔌 Integraciones Logísticas</button>
+          <button class="settings-tab-btn" data-target="tab-notifications">🔔 Notificaciones SaaS</button>
+          <button class="settings-tab-btn" data-target="tab-domain">🌐 Dominio Marca Blanca</button>
+        </div>
+
+        <!-- Tab 1: Plans -->
+        <div class="tab-content active" id="tab-plans">
+          <div class="panel-card">
+            <h2 class="panel-title" style="border-left: 3px solid var(--primary); padding-left:10px; margin-bottom:10px;">Mejora tu Cuenta</h2>
+            <p style="font-size:13px; color:var(--gray-400); margin-bottom: 24px;">Adquiere una suscripción premium mediante PayPal seguro y desbloquea el máximo potencial de tu logística.</p>
+            
+            <div class="grid-plans">
+              <!-- Basic Plan -->
+              <div class="plan-card-premium" id="planCard-basico">
+                <div style="font-size: 16px; font-weight: 800; display:flex; align-items:center; justify-content:center; gap:6px;">
+                  <span>⚔️ Básico</span>
+                </div>
+                <div class="plan-price-large">US$ 5 <span style="font-size:13px; color:var(--gray-400);">/mes</span></div>
+                <ul class="plan-features-list">
+                  <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> 500 envíos al mes</li>
+                  <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> hasta 10 estatus personalizados</li>
+                  <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> Colores corporativos propios</li>
+                  <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> Asistente de marca IA</li>
+                </ul>
+                <button class="btn btn-primary buy-btn" data-price="5.00" data-name="Plan Básico" style="margin-top:auto;">Comprar Plan</button>
+              </div>
+
+              <!-- Professional Plan -->
+              <div class="plan-card-premium" id="planCard-profesional">
+                <div style="font-size: 16px; font-weight: 800; display:flex; align-items:center; justify-content:center; gap:6px;">
+                  <span>🔱 Profesional</span>
+                </div>
+                <div class="plan-price-large" style="color: #eab308;">US$ 15 <span style="font-size:13px; color:var(--gray-400);">/mes</span></div>
+                <ul class="plan-features-list">
+                  <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> 2,000 envíos al mes</li>
+                  <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> hasta 20 estatus personalizados</li>
+                  <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> Carga de Logotipo corporativo</li>
+                  <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> Integración DNS de Dominio propio</li>
+                </ul>
+                <button class="btn btn-primary buy-btn" data-price="15.00" data-name="Plan Profesional" style="margin-top:auto; background:#eab308; border-color:#eab308;">Comprar Plan</button>
+              </div>
+
+              <!-- Enterprise Plan -->
+              <div class="plan-card-premium" id="planCard-empresarial">
+                <div style="font-size: 16px; font-weight: 800; display:flex; align-items:center; justify-content:center; gap:6px;">
+                  <span>👑 Empresarial</span>
+                </div>
+                <div class="plan-price-large" style="color: #ec4899;">US$ 30 <span style="font-size:13px; color:var(--gray-400);">/mes</span></div>
+                <ul class="plan-features-list">
+                  <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> Envíos e integraciones ilimitadas</li>
+                  <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> Creación ilimitada de estatus</li>
+                  <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> Marca blanca (sin branding Trackly)</li>
+                  <li><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg> Soporte prioritario 24/7</li>
+                </ul>
+                <button class="btn btn-primary buy-btn" data-price="30.00" data-name="Plan Empresarial" style="margin-top:auto; background:#ec4899; border-color:#ec4899;">Comprar Plan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Logistics Integrations -->
+        <div class="tab-content" id="tab-logistics">
+          <div class="panel-card">
+            <div class="tier-lock-banner" id="lockBannerLogistics" style="display: none;">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <span>Estas integraciones requieren el **Plan Profesional** o superior.</span>
+            </div>
+            
+            <h2 class="panel-title" style="border-left: 3px solid var(--primary); padding-left:10px; margin-bottom:10px;">Empresas de Envíos Externas</h2>
+            <p style="font-size:13px; color:var(--gray-400); margin-bottom: 24px;">Habilita e integra transportistas globales para importar guías y automatizar el flujo de ruta del paquete directamente.</p>
+            
+            <div class="integration-list">
+              <!-- DHL -->
+              <div class="integration-row">
+                <div class="integration-logo-title">
+                  <div class="integration-logo" style="background: #ffcc00; color: #d00000; font-style: italic;">DHL</div>
+                  <div>
+                    <h4 style="font-size: 15px; font-weight: 700; color: var(--white);">DHL Express</h4>
+                    <p style="font-size: 12px; color: var(--gray-400);">Sincroniza y actualiza estados de guías internacionales automáticamente.</p>
+                  </div>
+                </div>
+                <label class="switch-toggle">
+                  <input type="checkbox" id="intDHL">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <!-- FedEx -->
+              <div class="integration-row">
+                <div class="integration-logo-title">
+                  <div class="integration-logo" style="background: #4d148c; color: #ff6200;">FedEx</div>
+                  <div>
+                    <h4 style="font-size: 15px; font-weight: 700; color: var(--white);">FedEx International</h4>
+                    <p style="font-size: 12px; color: var(--gray-400);">Importa envíos desde tus credenciales de proveedor FedEx en tiempo real.</p>
+                  </div>
+                </div>
+                <label class="switch-toggle">
+                  <input type="checkbox" id="intFedEx">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <!-- UPS -->
+              <div class="integration-row">
+                <div class="integration-logo-title">
+                  <div class="integration-logo" style="background: #351c15; color: #ffc425;">UPS</div>
+                  <div>
+                    <h4 style="font-size: 15px; font-weight: 700; color: var(--white);">UPS Worldwide</h4>
+                    <p style="font-size: 12px; color: var(--gray-400);">Conecta alertas y despachos locales a través de la red global de UPS.</p>
+                  </div>
+                </div>
+                <label class="switch-toggle">
+                  <input type="checkbox" id="intUPS">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+            
+            <button class="btn btn-primary" id="saveLogisticsBtn" style="margin-top: 24px; padding: 12px 24px;">Guardar Integraciones</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Notifications -->
+        <div class="tab-content" id="tab-notifications">
+          <div class="panel-card">
+            <h2 class="panel-title" style="border-left: 3px solid var(--primary); padding-left:10px; margin-bottom:10px;">Notificaciones y Automatización</h2>
+            <p style="font-size:13px; color:var(--gray-400); margin-bottom: 24px;">Envía alertas automatizadas directamente a los destinatarios cuando cambie el estatus de sus paquetes.</p>
+            
+            <div class="integration-list">
+              <!-- Gmail -->
+              <div class="integration-row">
+                <div class="integration-logo-title">
+                  <div class="integration-logo" style="background: rgba(234, 67, 53, 0.1); color: #ea4335; font-size:18px;">✉️</div>
+                  <div>
+                    <h4 style="font-size: 15px; font-weight: 700; color: var(--white);">Notificaciones por Correo</h4>
+                    <p style="font-size: 12px; color: var(--gray-400);">Envía correos electrónicos automáticos con el diseño de tu marca al cambiar estatus.</p>
+                  </div>
+                </div>
+                <label class="switch-toggle">
+                  <input type="checkbox" id="intGmail">
+                  <span class="slider"></span>
+                </label>
+              </div>
+
+              <!-- Google Calendar -->
+              <div class="integration-row">
+                <div class="integration-logo-title">
+                  <div class="integration-logo" style="background: rgba(66, 133, 244, 0.1); color: #4285f4; font-size:18px;">📅</div>
+                  <div>
+                    <h4 style="font-size: 15px; font-weight: 700; color: var(--white);">Calendario de Entregas</h4>
+                    <p style="font-size: 12px; color: var(--gray-400);">Agenda automáticamente la hora estimada de entrega en el Google Calendar de la empresa.</p>
+                  </div>
+                </div>
+                <label class="switch-toggle">
+                  <input type="checkbox" id="intGCal">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+            
+            <button class="btn btn-primary" id="saveNotifBtn" style="margin-top: 24px; padding: 12px 24px;">Guardar Cambios</button>
+          </div>
+        </div>
+
+        <!-- Tab 4: White-Label Custom Domain -->
+        <div class="tab-content" id="tab-domain">
+          <div class="panel-card">
+            <div class="tier-lock-banner" id="lockBannerDomain" style="display: none;">
+              <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <span>El dominio personalizado requiere el **Plan Profesional** o superior.</span>
+            </div>
+
+            <h2 class="panel-title" style="border-left: 3px solid var(--primary); padding-left:10px; margin-bottom:10px;">Dominio de Marca Blanca</h2>
+            <p style="font-size:13px; color:var(--gray-400); margin-bottom: 24px;">Configura tu propio subdominio corporativo para que los clientes vean la barra de navegación bajo tu marca.</p>
+
+            <form id="domainForm">
+              <div class="db-input-group">
+                <label for="customDomainInput">Subdominio Personalizado</label>
+                <div style="display:flex; gap:12px;">
+                  <input type="text" id="customDomainInput" class="db-input" placeholder="rastreo.miempresa.com" style="flex:1;">
+                  <button type="submit" class="btn btn-primary" id="saveDomainBtn" style="padding: 0 20px;">Guardar</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="dns-verification-box" id="dnsBox" style="display: none;">
+              <h4 style="font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 8px;">Configuración DNS Requerida</h4>
+              <p style="font-size: 12px; color: var(--gray-300); margin-bottom: 12px; line-height: 1.4;">Para activar tu subdominio, añade el siguiente registro CNAME en tu proveedor de DNS (GoDaddy, Cloudflare, etc.):</p>
+              
+              <table style="width: 100%; text-align: left; font-size: 11px; color: var(--white); margin-bottom: 16px; border-collapse: collapse;">
+                <thead>
+                  <tr style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                    <th style="padding: 6px 0;">Tipo</th>
+                    <th style="padding: 6px 0;">Host / Nombre</th>
+                    <th style="padding: 6px 0;">Valor / Destino</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="padding: 6px 0; font-weight: 700; color: var(--primary);">CNAME</td>
+                    <td style="padding: 6px 0; font-family: monospace;" id="dnsHost">rastreo</td>
+                    <td style="padding: 6px 0; font-family: monospace; color: #22c55e;">cname.tracklylogistics.com</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div style="display:flex; gap:10px; align-items:center; flex-wrap: wrap;">
+                <button class="btn btn-outline btn-sm" id="verifyDnsBtn" style="padding: 8px 16px; font-size:12px;">Verificar Registros DNS</button>
+                <div id="dnsStatusBadge" style="font-size: 12px; font-weight: 700; display:flex; align-items:center; gap:6px;">
+                  <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#eab308;"></span>
+                  Esperando registros DNS...
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- PayPal Checkout Overlay Modal -->
+  <div class="checkout-overlay" id="checkoutOverlay">
+    <div class="checkout-card">
+      <button class="db-modal-close" id="closeCheckout">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 12px;" id="checkoutPlanTitle">Mejora al Plan Profesional</h3>
+      <p style="font-size: 12px; color: var(--gray-400); margin-bottom: 24px;">Completa tu compra de forma segura usando PayPal. Las características premium se activarán de forma instantánea en tu cuenta.</p>
+
+      <div style="font-size: 28px; font-weight: 800; color: var(--primary); text-align: center; margin-bottom: 24px;" id="checkoutPlanPrice">US$ 15.00</div>
+
+      <div id="paypalButtonContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const userCompany = document.getElementById('userCompany');
+      const userEmail = document.getElementById('userEmail');
+      const planBadgeContainer = document.getElementById('planBadgeContainer');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      const checkoutOverlay = document.getElementById('checkoutOverlay');
+      const closeCheckout = document.getElementById('closeCheckout');
+      const checkoutPlanTitle = document.getElementById('checkoutPlanTitle');
+      const checkoutPlanPrice = document.getElementById('checkoutPlanPrice');
+
+      // Lock Banners
+      const lockBannerLogistics = document.getElementById('lockBannerLogistics');
+      const lockBannerDomain = document.getElementById('lockBannerDomain');
+
+      // Switches
+      const intDHL = document.getElementById('intDHL');
+      const intFedEx = document.getElementById('intFedEx');
+      const intUPS = document.getElementById('intUPS');
+      const intGmail = document.getElementById('intGmail');
+      const intGCal = document.getElementById('intGCal');
+
+      // Domain
+      const customDomainInput = document.getElementById('customDomainInput');
+      const domainForm = document.getElementById('domainForm');
+      const dnsBox = document.getElementById('dnsBox');
+      const dnsHost = document.getElementById('dnsHost');
+      const verifyDnsBtn = document.getElementById('verifyDnsBtn');
+      const dnsStatusBadge = document.getElementById('dnsStatusBadge');
+
+      let currentPlan = 'gratis';
+
+      // Tab switcher logic
+      document.querySelectorAll('.settings-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+          
+          btn.classList.add('active');
+          document.getElementById(btn.getAttribute('data-target')).classList.add('active');
+        });
+      });
+
+      // 1. Session verification & load current configs
+      async function loadConfigurations() {
+        const meRes = await fetch('/api/auth/me');
+        const meData = await meRes.json();
+        
+        if (!meData.loggedIn) {
+          window.location.href = '../login.html';
+          return;
+        }
+
+        userCompany.textContent = meData.user.company_name;
+        userEmail.textContent = meData.user.email;
+        currentPlan = meData.user.plan.toLowerCase();
+
+        // Render Active plan badges
+        let badgeHTML = '';
+        document.querySelectorAll('.plan-card-premium').forEach(c => c.classList.remove('active'));
+        
+        if (currentPlan === 'gratis') {
+          badgeHTML = `<div class="plan-badge plan-badge-gratis">🛡️ Gratis</div>`;
+          lockBannerLogistics.style.display = 'flex';
+          lockBannerDomain.style.display = 'flex';
+          
+          // Disable interactive fields
+          intDHL.disabled = true;
+          intFedEx.disabled = true;
+          intUPS.disabled = true;
+          intGCal.disabled = true;
+          customDomainInput.disabled = true;
+          document.getElementById('saveDomainBtn').disabled = true;
+        } else if (currentPlan === 'basico' || currentPlan === 'básico') {
+          badgeHTML = `<div class="plan-badge plan-badge-basico">⚔️ Básico</div>`;
+          document.getElementById('planCard-basico').classList.add('active');
+          lockBannerLogistics.style.display = 'flex';
+          lockBannerDomain.style.display = 'flex';
+          
+          intDHL.disabled = true;
+          intFedEx.disabled = true;
+          intUPS.disabled = true;
+          intGCal.disabled = true;
+          customDomainInput.disabled = true;
+          document.getElementById('saveDomainBtn').disabled = true;
+        } else if (currentPlan === 'profesional') {
+          badgeHTML = `<div class="plan-badge plan-badge-profesional">👑 Pro</div>`;
+          document.getElementById('planCard-profesional').classList.add('active');
+        } else if (currentPlan === 'empresarial') {
+          badgeHTML = `<div class="plan-badge plan-badge-empresarial">💎 Enterprise</div>`;
+          document.getElementById('planCard-empresarial').classList.add('active');
+        }
+        planBadgeContainer.innerHTML = badgeHTML;
+
+        // Fetch active integrations
+        const intRes = await fetch('/api/company/integrations');
+        const config = await intRes.json();
+
+        intDHL.checked = config.dhl_active === 1;
+        intFedEx.checked = config.fedex_active === 1;
+        intUPS.checked = config.ups_active === 1;
+        intGmail.checked = config.gmail_active === 1;
+        intGCal.checked = config.gcal_active === 1;
+
+        if (config.custom_domain) {
+          customDomainInput.value = config.custom_domain;
+          dnsHost.textContent = config.custom_domain.split('.')[0];
+          dnsBox.style.display = 'block';
+
+          if (config.domain_verified === 1) {
+            dnsStatusBadge.innerHTML = `<span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#22c55e;"></span> Dominio Verificado e Activo`;
+            dnsStatusBadge.style.color = '#22c55e';
+            verifyDnsBtn.style.display = 'none';
+          } else {
+            dnsStatusBadge.innerHTML = `<span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#eab308;"></span> CNAME no configurado`;
+            dnsStatusBadge.style.color = '#eab308';
+            verifyDnsBtn.style.display = 'block';
+          }
+        }
+      }
+
+      await loadConfigurations();
+
+      // 2. PayPal Smart Button rendering setup
+      let currentPrice = '0.00';
+      let currentPlanName = '';
+      let paypalButtonsRendered = false;
+
+      document.querySelectorAll('.buy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const price = btn.getAttribute('data-price');
+          const name = btn.getAttribute('data-name');
+
+          currentPrice = price;
+          currentPlanName = name;
+
+          checkoutPlanTitle.textContent = `Mejora al ${name}`;
+          checkoutPlanPrice.textContent = `US$ ${price}`;
+          checkoutOverlay.classList.add('open');
+
+          renderPaypalButtons();
+        });
+      });
+
+      closeCheckout.addEventListener('click', () => {
+        checkoutOverlay.classList.remove('open');
+      });
+
+      function renderPaypalButtons() {
+        if (paypalButtonsRendered) {
+          document.getElementById('paypalButtonContainer').innerHTML = '';
+        }
+
+        paypal.Buttons({
+          createOrder: (data, actions) => {
+            return actions.order.create({
+              purchase_units: [{
+                description: `Trackly SaaS - Suscripción ${currentPlanName}`,
+                amount: {
+                  currency_code: 'USD',
+                  value: currentPrice
+                }
+              }]
+            });
+          },
+          onApprove: async (data, actions) => {
+            const details = await actions.order.capture();
+            
+            try {
+              const res = await fetch('/api/payments/paypal', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  orderID: details.id,
+                  planName: currentPlanName
+                })
+              });
+
+              if (res.ok) {
+                alert(`¡Plan actualizado con éxito al ${currentPlanName}!`);
+                checkoutOverlay.classList.remove('open');
+                window.location.reload();
+              } else {
+                alert('Error al actualizar plan.');
+              }
+            } catch (err) {
+              alert('Error de red al registrar pago.');
+            }
+          }
+        }).render('#paypalButtonContainer');
+
+        paypalButtonsRendered = true;
+      }
+
+      // Save Logistics Integrations Switch states
+      async function saveIntegrations() {
+        const body = {
+          customDomain: customDomainInput.value.trim() || null,
+          fedexActive: intFedEx.checked,
+          dhlActive: intDHL.checked,
+          upsActive: intUPS.checked,
+          gmailActive: intGmail.checked,
+          gcalActive: intGCal.checked
+        };
+
+        try {
+          const res = await fetch('/api/company/integrations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          if (res.ok) {
+            alert('¡Configuración e integraciones guardadas correctamente!');
+            await loadConfigurations();
+          } else {
+            const err = await res.json();
+            alert(err.error || 'Error al guardar.');
+          }
+        } catch(e) {
+          alert('Error de red.');
+        }
+      }
+
+      document.getElementById('saveLogisticsBtn').addEventListener('click', saveIntegrations);
+      document.getElementById('saveNotifBtn').addEventListener('click', saveIntegrations);
+
+      // Save Domain
+      domainForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await saveIntegrations();
+      });
+
+      // Verify DNS
+      verifyDnsBtn.addEventListener('click', async () => {
+        try {
+          const res = await fetch('/api/company/verify-domain', { method: 'POST' });
+          const data = await res.json();
+          if (res.ok) {
+            alert(data.msg);
+            await loadConfigurations();
+          } else {
+            alert(data.error);
+          }
+        } catch(e) {
+          alert('Error al conectar para verificar DNS.');
+        }
+      });
+
+      // Logout handler
+      logoutBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const logoutRes = await fetch('/api/auth/logout');
+        if (logoutRes.ok) {
+          window.location.href = '../login.html';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

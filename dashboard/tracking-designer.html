@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>
+    if (window.location.protocol === 'file:') {
+      const pathParts = window.location.pathname.split('/trackly/');
+      const relativePath = pathParts.length > 1 ? pathParts[1] : '';
+      window.location.href = 'http://localhost:3000/' + relativePath;
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diseñador de Rastreo | Trackly SaaS</title>
+  <link rel="icon" type="image/jpg" href="../images/logo.jpg">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <style>
+    /* ====== Tracking Designer Premium Styles ====== */
+
+    .designer-layout {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Phone Frame Preview */
+    .phone-frame-wrapper {
+      position: sticky;
+      top: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .phone-frame {
+      width: 320px;
+      height: 620px;
+      background: #000;
+      border-radius: 36px;
+      border: 3px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(255, 255, 255, 0.05);
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .phone-frame:hover {
+      box-shadow: 0 30px 80px rgba(255, 107, 43, 0.15), inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+    }
+
+    /* Phone Notch */
+    .phone-notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 28px;
+      background: #000;
+      border-radius: 0 0 16px 16px;
+      z-index: 10;
+    }
+
+    .phone-notch::after {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+    }
+
+    /* Phone Screen Content */
+    .phone-screen {
+      position: absolute;
+      inset: 3px;
+      border-radius: 33px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 40px 16px 20px;
+      transition: background 0.5s ease;
+    }
+
+    .phone-screen::-webkit-scrollbar { width: 0; }
+
+    /* Preview elements inside phone */
+    .pv-brand {
+      text-align: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 14px;
+    }
+
+    .pv-brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .pv-brand-logo {
+      max-height: 32px;
+      max-width: 140px;
+      object-fit: contain;
+    }
+
+    .pv-welcome {
+      text-align: center;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.5);
+      font-style: italic;
+      margin-bottom: 12px;
+    }
+
+    .pv-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .pv-meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pv-meta-label {
+      font-size: 7px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.35);
+      margin-bottom: 2px;
+    }
+
+    .pv-meta-value {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .pv-progress-bar {
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .pv-progress-fill {
+      height: 100%;
+      width: 65%;
+      border-radius: 2px;
+      transition: background 0.3s ease;
+    }
+
+    .pv-timeline-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .pv-timeline-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 3px;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      background: transparent;
+    }
+
+    .pv-timeline-dot.active {
+      border-color: var(--primary);
+      background: var(--primary);
+      box-shadow: 0 0 8px rgba(255, 107, 43, 0.3);
+    }
+
+    .pv-timeline-content {
+      flex: 1;
+    }
+
+    .pv-tl-status {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .pv-tl-loc {
+      font-size: 8px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .pv-tl-time {
+      font-size: 8px;
+      color: rgba(255, 255, 255, 0.35);
+      margin-top: 1px;
+    }
+
+    /* Editor Tabs */
+    .editor-tabs {
+      display: flex;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 24px;
+    }
+
+    .editor-tab {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      background: transparent;
+      color: var(--gray-400);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .editor-tab:hover {
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .editor-tab.active {
+      background: rgba(255, 107, 43, 0.15);
+      color: var(--primary);
+    }
+
+    .editor-panel {
+      display: none;
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    .editor-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Publish Card Styles */
+    .publish-status-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+
+    .publish-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .publish-status-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .publish-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .publish-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    .publish-dot.green { background: #22c55e; }
+    .publish-dot.yellow { background: #eab308; }
+    .publish-dot.red { background: #ef4444; }
+    .publish-dot.gray { background: #64748b; }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .publish-value {
+      font-size: 12px;
+      color: var(--gray-400);
+      font-family: 'SF Mono', SFMono-Regular, monospace;
+    }
+
+    /* Theme Swatches */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .theme-swatch {
+      height: 70px;
+      border-radius: var(--radius-md);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .theme-swatch:hover {
+      transform: scale(1.05);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .theme-swatch.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(255, 107, 43, 0.3);
+    }
+
+    .theme-swatch-label {
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      letter-spacing: 0.05em;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+
+    .swatch-default { background: radial-gradient(circle at 30% 30%, rgba(13, 13, 20, 1) 0%, rgba(5, 5, 8, 1) 100%); }
+    .swatch-logistica-dark { background: linear-gradient(135deg, #0d0d14 0%, #1a1a2e 100%); }
+    .swatch-cyberpunk-neon { background: linear-gradient(135deg, #090514 0%, #1a0a30 60%, #0f0528 100%); }
+    .swatch-warm-amber { background: linear-gradient(135deg, #1c0c04 0%, #2a1508 100%); }
+    .swatch-glassmorphism-emerald { background: linear-gradient(135deg, #021e13 0%, #0a2a1c 100%); }
+    .swatch-aurora-pink { background: linear-gradient(135deg, #210411 0%, #2d0a1e 100%); }
+
+    /* Blocker Overlay */
+    .designer-blocker {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 11, 17, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      border-radius: var(--radius-xl);
+      z-index: 10;
+    }
+
+    /* Test portal section */
+    .test-portal-frame {
+      width: 100%;
+      height: 600px;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-xl);
+      background: #0b0b11;
+      overflow: hidden;
+    }
+
+    .test-portal-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    @media (max-width: 1100px) {
+      .designer-layout {
+        grid-template-columns: 1fr;
+      }
+      .phone-frame-wrapper {
+        position: static;
+        order: -1;
+      }
+      .phone-frame {
+        width: 280px;
+        height: 540px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="db-wrapper">
+    <!-- Sidebar Navigation -->
+    <aside class="db-sidebar">
+      <div class="db-sidebar-header">
+        <a href="../index.html" class="auth-logo">
+          <img src="../images/logo.jpg" alt="Trackly Logo" class="auth-logo-img">
+          <span class="auth-logo-text">
+            <span class="dark-part" style="color:var(--white);">Track</span><span class="orange-part">ly</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="db-nav">
+        <a href="index.html" class="db-nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          Dashboard
+        </a>
+        <a href="shipments.html" class="db-nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+            <circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+          Envíos y Estatus
+        </a>
+        <a href="statuses.html" class="db-nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Estados Personalizados
+        </a>
+        <a href="tracking-designer.html" class="db-nav-item active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 14.7255 3.09032 17.1962 4.85857 19C5.32131 19.475 6.09677 19.3496 6.41725 18.784C6.73262 18.2274 6.64332 17.5186 6.18241 17.0577C5.43714 16.3125 5 15.2448 5 14C5 11.2386 7.23858 9 10 9H11C11.5523 9 12 8.55228 12 8V5C12 4.44772 12.4477 4 13 4C15.7614 4 18 6.23858 18 9C18 10.1046 17.1046 11 16 11C14.8954 11 14 11.8954 14 13C14 14.1046 14.8954 15 16 15C18.7614 15 21 17.2386 21 20C21 20.5523 20.5523 21 20 21H12"/>
+          </svg>
+          Diseño de Rastreo
+        </a>
+        <a href="settings.html" class="db-nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Integraciones y Plan
+        </a>
+        <a href="#" class="db-nav-item" id="logoutBtn" style="margin-top: auto; color: #ef4444;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Cerrar Sesión
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Container -->
+    <main class="db-main">
+      <!-- Header -->
+      <header class="db-header">
+        <div>
+          <h1 style="font-size: 20px; font-weight: 800;">Estudio de Diseño</h1>
+          <p style="font-size: 12px; color: var(--gray-400); margin: 0;">Personaliza la experiencia de rastreo de tus clientes</p>
+        </div>
+
+        <div class="db-user-section">
+          <div id="planBadgeContainer"></div>
+          <div style="text-align: right;">
+            <div style="font-size: 14px; font-weight: 600;" id="userCompany">Cargando...</div>
+            <div style="font-size: 11px; color: var(--gray-400);" id="userEmail">admin@empresa.com</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Body -->
+      <div class="db-content">
+        <div class="designer-layout">
+          <!-- Left: Editor Panel -->
+          <div>
+            <div class="panel-card" style="position: relative;" id="editorCard">
+              <!-- Dynamic Blocker for Free Tier -->
+              <div class="designer-blocker" id="freeBlocker" style="display: none;">
+                <svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" style="color: var(--primary); margin-bottom:16px;">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                </svg>
+                <div style="font-size: 18px; font-weight: 800; color: var(--white); margin-bottom: 8px;">Personalización Bloqueada</div>
+                <div style="font-size: 13px; color: var(--gray-400); max-width: 320px; margin-bottom: 16px;">Tu Plan Gratis no permite personalizar branding. Actualiza tu suscripción para activar tu marca propia.</div>
+                <a href="settings.html" class="btn btn-primary" style="padding: 10px 20px; font-size: 13px;">Ver Planes Premium</a>
+              </div>
+
+              <!-- Editor Tabs -->
+              <div class="editor-tabs">
+                <button class="editor-tab active" data-panel="brand">🎨 Marca</button>
+                <button class="editor-tab" data-panel="theme">🌈 Tema</button>
+                <button class="editor-tab" data-panel="publish">🚀 Publicar</button>
+              </div>
+
+              <!-- Panel: Brand Settings -->
+              <div class="editor-panel active" id="panel-brand">
+                <form id="brandingForm">
+                  <div class="db-input-group">
+                    <label for="primaryColor">Color Corporativo Principal</label>
+                    <div style="display:flex; gap:12px; align-items:center;">
+                      <input type="color" id="primaryColor" value="#ff6b2b" style="border: none; background:none; cursor:pointer; width:48px; height:48px; border-radius: 8px;">
+                      <input type="text" id="primaryColorText" value="#ff6b2b" class="db-input" style="flex:1; font-family:monospace; text-transform:uppercase; font-weight: 700;">
+                    </div>
+                  </div>
+
+                  <div class="db-input-group">
+                    <label for="welcomeMsg">Mensaje de Bienvenida</label>
+                    <input type="text" id="welcomeMsg" class="db-input" value="Sigue tu envío en tiempo real" placeholder="Ej: Rastrea tu pedido con nosotros">
+                  </div>
+
+                  <div class="db-input-group" id="logoUploadGroup">
+                    <label for="logoFile">Logotipo de Empresa</label>
+                    <input type="file" id="logoFile" accept="image/*" class="db-input" style="padding:10px 14px;">
+                    <span style="font-size: 11px; color: var(--gray-400); margin-top:2px;" id="logoLimitMsg">Disponible a partir del Plan Profesional</span>
+                  </div>
+
+                  <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 14px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right: 6px; vertical-align: middle;">
+                      <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+                      <polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    Guardar Diseño
+                  </button>
+                </form>
+              </div>
+
+              <!-- Panel: Theme / Background -->
+              <div class="editor-panel" id="panel-theme">
+                <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 16px;">Fondo de Página de Rastreo</h3>
+                <div class="theme-grid" id="themeGrid">
+                  <div class="theme-swatch swatch-default selected" data-theme="default">
+                    <span class="theme-swatch-label">Neutro</span>
+                  </div>
+                  <div class="theme-swatch swatch-logistica-dark" data-theme="logistica-dark">
+                    <span class="theme-swatch-label">Almacén</span>
+                  </div>
+                  <div class="theme-swatch swatch-cyberpunk-neon" data-theme="cyberpunk-neon">
+                    <span class="theme-swatch-label">Neon</span>
+                  </div>
+                  <div class="theme-swatch swatch-warm-amber" data-theme="warm-amber">
+                    <span class="theme-swatch-label">Cálido</span>
+                  </div>
+                  <div class="theme-swatch swatch-glassmorphism-emerald" data-theme="glassmorphism-emerald">
+                    <span class="theme-swatch-label">Esmeralda</span>
+                  </div>
+                  <div class="theme-swatch swatch-aurora-pink" data-theme="aurora-pink">
+                    <span class="theme-swatch-label">Aurora</span>
+                  </div>
+                </div>
+
+                <button class="btn btn-primary" id="saveThemeBtn" style="width: 100%; margin-top: 20px; padding: 14px;">
+                  Aplicar Tema
+                </button>
+              </div>
+
+              <!-- Panel: Publish & Domain -->
+              <div class="editor-panel" id="panel-publish">
+                <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 16px;">Estado de Publicación</h3>
+
+                <div class="publish-status-card">
+                  <div class="publish-status-row">
+                    <div class="publish-indicator">
+                      <span class="publish-dot green" id="portalDot"></span>
+                      <span id="portalStatusText">Portal Activo</span>
+                    </div>
+                    <span class="publish-value" id="portalUrl">trackly.app/t/tu-empresa</span>
+                  </div>
+                  <div class="publish-status-row">
+                    <div class="publish-indicator">
+                      <span class="publish-dot gray" id="sslDot"></span>
+                      <span id="sslStatusText">SSL</span>
+                    </div>
+                    <span class="publish-value" id="sslValue">Auto-generado</span>
+                  </div>
+                  <div class="publish-status-row">
+                    <div class="publish-indicator">
+                      <span class="publish-dot gray" id="domainDot"></span>
+                      <span id="domainStatusText">Dominio Personalizado</span>
+                    </div>
+                    <span class="publish-value" id="domainValue">No configurado</span>
+                  </div>
+                </div>
+
+                <div class="db-input-group">
+                  <label for="customDomainInput">Dominio Personalizado (CNAME)</label>
+                  <input type="text" id="customDomainInput" class="db-input" placeholder="rastreo.tudominio.com" style="font-family: monospace;">
+                  <span style="font-size: 11px; color: var(--gray-400);">Apunta el CNAME de tu subdominio a: <strong style="color: var(--primary);">cname.tracklylogistics.com</strong></span>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                  <button class="btn btn-primary" id="saveDomainBtn" style="flex: 1; padding: 12px;">Guardar Dominio</button>
+                  <button class="btn btn-outline" id="verifyDnsBtn" style="flex: 1; padding: 12px;">Verificar DNS</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Test Portal Section -->
+            <div class="panel-card">
+              <h2 class="panel-title" style="border-left: 3px solid var(--primary); padding-left: 10px; margin-bottom: 8px;">Probar Portal de Rastreo</h2>
+              <p style="font-size: 13px; color: var(--gray-400); margin-bottom: 16px;">Ingresa un código de seguimiento para previsualizar la experiencia del cliente final con tu marca aplicada.</p>
+              <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                <input type="text" id="testTrackCode" class="db-input" placeholder="TRK-XXXX-XXXX" style="flex: 1; text-transform: uppercase; font-family: monospace; font-weight:700;">
+                <button class="btn btn-primary" id="testPortalBtn" style="padding: 0 24px; white-space: nowrap;">Cargar Vista</button>
+              </div>
+              <div class="test-portal-frame" id="testPortalFrame" style="display: none;">
+                <!-- iframe will be injected here -->
+              </div>
+              <div id="testPortalEmpty" style="text-align: center; padding: 40px; color: var(--gray-400); font-size: 13px; border: 1px dashed rgba(255,255,255,0.08); border-radius: var(--radius-xl);">
+                <svg width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" style="margin-bottom: 10px; color: rgba(255,255,255,0.15);">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <br>Ingresa un código de rastreo arriba para previsualizar la experiencia del cliente.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Phone Frame Preview -->
+          <div class="phone-frame-wrapper">
+            <span style="font-size: 11px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.08em;">Vista Previa en Vivo</span>
+            <div class="phone-frame">
+              <div class="phone-notch"></div>
+              <div class="phone-screen" id="phoneScreen">
+                <!-- Brand Header -->
+                <div class="pv-brand">
+                  <div class="pv-brand-name" id="pvBrandName">Mi Empresa S.A.</div>
+                </div>
+
+                <div class="pv-welcome" id="pvWelcome">Sigue tu envío en tiempo real</div>
+
+                <!-- Meta Grid -->
+                <div class="pv-meta">
+                  <div class="pv-meta-item">
+                    <span class="pv-meta-label">Código</span>
+                    <span class="pv-meta-value" style="color: var(--primary);">TRK-DEMO-1234</span>
+                  </div>
+                  <div class="pv-meta-item">
+                    <span class="pv-meta-label">Destinatario</span>
+                    <span class="pv-meta-value">Juan Pérez</span>
+                  </div>
+                  <div class="pv-meta-item">
+                    <span class="pv-meta-label">Origen</span>
+                    <span class="pv-meta-value">Ciudad de México</span>
+                  </div>
+                  <div class="pv-meta-item">
+                    <span class="pv-meta-label">Destino</span>
+                    <span class="pv-meta-value">Guadalajara, JAL</span>
+                  </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="pv-progress-bar">
+                  <div class="pv-progress-fill" id="pvProgressFill" style="background: linear-gradient(90deg, var(--primary) 0%, #ff8c52 100%); width: 65%;"></div>
+                </div>
+
+                <!-- Timeline Mock -->
+                <div style="padding-left: 4px;">
+                  <div class="pv-timeline-item">
+                    <div class="pv-timeline-dot active" id="pvDot1"></div>
+                    <div class="pv-timeline-content">
+                      <div class="pv-tl-status">En Camino</div>
+                      <div class="pv-tl-loc">Centro de Distribución Central</div>
+                      <div class="pv-tl-time">31/05/2026 14:32</div>
+                    </div>
+                  </div>
+                  <div class="pv-timeline-item">
+                    <div class="pv-timeline-dot"></div>
+                    <div class="pv-timeline-content">
+                      <div class="pv-tl-status">En Preparación</div>
+                      <div class="pv-tl-loc">Almacén Principal</div>
+                      <div class="pv-tl-time">30/05/2026 09:15</div>
+                    </div>
+                  </div>
+                  <div class="pv-timeline-item">
+                    <div class="pv-timeline-dot"></div>
+                    <div class="pv-timeline-content">
+                      <div class="pv-tl-status">Orden Recibida</div>
+                      <div class="pv-tl-loc">Plataforma Online</div>
+                      <div class="pv-tl-time">29/05/2026 18:47</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span style="font-size: 10px; color: var(--gray-400); max-width: 280px; text-align: center; line-height: 1.4;">Los cambios de color y tema se reflejan en tiempo real. Guarda para aplicar al portal público.</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // ===== DOM REFERENCES =====
+      const userCompany = document.getElementById('userCompany');
+      const userEmail = document.getElementById('userEmail');
+      const planBadgeContainer = document.getElementById('planBadgeContainer');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const freeBlocker = document.getElementById('freeBlocker');
+
+      // Editor elements
+      const primaryColorInput = document.getElementById('primaryColor');
+      const primaryColorText = document.getElementById('primaryColorText');
+      const welcomeMsgInput = document.getElementById('welcomeMsg');
+      const logoFileInput = document.getElementById('logoFile');
+      const logoLimitMsg = document.getElementById('logoLimitMsg');
+      const brandingForm = document.getElementById('brandingForm');
+      const themeGrid = document.getElementById('themeGrid');
+
+      // Preview elements
+      const phoneScreen = document.getElementById('phoneScreen');
+      const pvBrandName = document.getElementById('pvBrandName');
+      const pvWelcome = document.getElementById('pvWelcome');
+      const pvProgressFill = document.getElementById('pvProgressFill');
+      const pvDot1 = document.getElementById('pvDot1');
+
+      // Publish elements
+      const customDomainInput = document.getElementById('customDomainInput');
+      const saveDomainBtn = document.getElementById('saveDomainBtn');
+      const verifyDnsBtn = document.getElementById('verifyDnsBtn');
+      const portalDot = document.getElementById('portalDot');
+      const portalStatusText = document.getElementById('portalStatusText');
+      const portalUrl = document.getElementById('portalUrl');
+      const sslDot = document.getElementById('sslDot');
+      const sslValue = document.getElementById('sslValue');
+      const domainDot = document.getElementById('domainDot');
+      const domainStatusText = document.getElementById('domainStatusText');
+      const domainValue = document.getElementById('domainValue');
+
+      // Test portal
+      const testTrackCode = document.getElementById('testTrackCode');
+      const testPortalBtn = document.getElementById('testPortalBtn');
+      const testPortalFrame = document.getElementById('testPortalFrame');
+      const testPortalEmpty = document.getElementById('testPortalEmpty');
+
+      let selectedTheme = 'default';
+
+      // ===== 1. SESSION VERIFICATION =====
+      const meRes = await fetch('/api/auth/me');
+      const meData = await meRes.json();
+
+      if (!meData.loggedIn) {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      userCompany.textContent = meData.user.company_name;
+      userEmail.textContent = meData.user.email;
+      pvBrandName.textContent = meData.user.company_name;
+
+      // Plan badge
+      const plan = meData.user.plan.toLowerCase();
+      let badgeHTML = '';
+      if (plan === 'gratis') {
+        badgeHTML = `<div class="plan-badge plan-badge-gratis">🛡️ Gratis</div>`;
+        freeBlocker.style.display = 'flex';
+      } else if (plan === 'basico' || plan === 'básico') {
+        badgeHTML = `<div class="plan-badge plan-badge-basico">⚔️ Básico</div>`;
+        logoFileInput.disabled = true;
+        logoLimitMsg.style.color = '#ef4444';
+      } else if (plan === 'profesional') {
+        badgeHTML = `<div class="plan-badge plan-badge-profesional">👑 Pro</div>`;
+        logoLimitMsg.textContent = "Habilitado (JPG/PNG)";
+        logoLimitMsg.style.color = '#22c55e';
+      } else if (plan === 'empresarial') {
+        badgeHTML = `<div class="plan-badge plan-badge-empresarial">💎 Enterprise</div>`;
+        logoLimitMsg.textContent = "Sin límites de resolución";
+        logoLimitMsg.style.color = '#22c55e';
+      }
+      planBadgeContainer.innerHTML = badgeHTML;
+
+      // Populate from DB values
+      const primaryHex = meData.user.primary_color || '#ff6b2b';
+      primaryColorInput.value = primaryHex;
+      primaryColorText.value = primaryHex;
+      welcomeMsgInput.value = meData.user.welcome_msg || 'Sigue tu envío en tiempo real';
+      selectedTheme = meData.user.tracking_bg || 'default';
+
+      if (meData.user.logo_path) {
+        pvBrandName.innerHTML = `<img src="${meData.user.logo_path}" alt="Logo" class="pv-brand-logo">`;
+      }
+
+      // ===== 2. LOAD INTEGRATIONS (Domain info) =====
+      try {
+        const intRes = await fetch('/api/company/integrations');
+        const intData = await intRes.json();
+
+        if (intData.custom_domain) {
+          customDomainInput.value = intData.custom_domain;
+          domainValue.textContent = intData.custom_domain;
+
+          if (intData.domain_verified) {
+            domainDot.className = 'publish-dot green';
+            domainStatusText.textContent = 'Dominio Verificado';
+            sslDot.className = 'publish-dot green';
+            sslValue.textContent = 'Activo (Let\'s Encrypt)';
+          } else {
+            domainDot.className = 'publish-dot yellow';
+            domainStatusText.textContent = 'Verificación Pendiente';
+          }
+        }
+      } catch(e) {
+        console.error('Error loading integrations:', e);
+      }
+
+      // ===== 3. REAL-TIME PREVIEW SYNC =====
+      function updateAccents(color) {
+        document.documentElement.style.setProperty('--primary', color);
+        primaryColorInput.value = color;
+        primaryColorText.value = color;
+        pvProgressFill.style.background = `linear-gradient(90deg, ${color} 0%, ${lightenColor(color, 30)} 100%)`;
+      }
+
+      function lightenColor(hex, percent) {
+        const num = parseInt(hex.replace('#', ''), 16);
+        const amt = Math.round(2.55 * percent);
+        const R = Math.min(255, (num >> 16) + amt);
+        const G = Math.min(255, ((num >> 8) & 0x00FF) + amt);
+        const B = Math.min(255, (num & 0x0000FF) + amt);
+        return `#${(1 << 24 | R << 16 | G << 8 | B).toString(16).slice(1)}`;
+      }
+
+      primaryColorInput.addEventListener('input', (e) => updateAccents(e.target.value));
+      primaryColorText.addEventListener('input', (e) => {
+        if (e.target.value.match(/^#[0-9A-F]{6}$/i)) {
+          updateAccents(e.target.value);
+        }
+      });
+
+      welcomeMsgInput.addEventListener('input', (e) => {
+        pvWelcome.textContent = e.target.value || 'Sigue tu envío en tiempo real';
+      });
+
+      // Initialize
+      updateAccents(primaryHex);
+      pvWelcome.textContent = welcomeMsgInput.value;
+
+      // ===== 4. THEME SWITCHING =====
+      // Background presets for phone screen
+      const bgPresets = {
+        'default': 'radial-gradient(circle at 30% 30%, rgba(13, 13, 20, 1) 0%, rgba(5, 5, 8, 1) 100%)',
+        'logistica-dark': 'linear-gradient(180deg, rgba(5, 5, 8, 0.92) 0%, rgba(5, 5, 8, 0.98) 100%)',
+        'cyberpunk-neon': 'linear-gradient(135deg, #090514 0%, #030008 100%)',
+        'warm-amber': 'linear-gradient(180deg, rgba(12, 8, 4, 0.96) 0%, rgba(5, 3, 1, 0.99) 100%)',
+        'glassmorphism-emerald': 'linear-gradient(135deg, #021e13 0%, #050508 100%)',
+        'aurora-pink': 'linear-gradient(135deg, #210411 0%, #040106 100%)'
+      };
+
+      // Set initial theme
+      phoneScreen.style.background = bgPresets[selectedTheme] || bgPresets['default'];
+      document.querySelectorAll('.theme-swatch').forEach(s => {
+        s.classList.toggle('selected', s.dataset.theme === selectedTheme);
+      });
+
+      themeGrid.addEventListener('click', (e) => {
+        const swatch = e.target.closest('.theme-swatch');
+        if (!swatch) return;
+        selectedTheme = swatch.dataset.theme;
+        document.querySelectorAll('.theme-swatch').forEach(s => s.classList.remove('selected'));
+        swatch.classList.add('selected');
+        phoneScreen.style.background = bgPresets[selectedTheme] || bgPresets['default'];
+      });
+
+      // Save theme
+      document.getElementById('saveThemeBtn').addEventListener('click', async () => {
+        const formData = new FormData();
+        formData.append('primaryColor', primaryColorInput.value);
+        formData.append('welcomeMsg', welcomeMsgInput.value);
+        formData.append('trackingBg', selectedTheme);
+
+        try {
+          const res = await fetch('/api/company/config', { method: 'POST', body: formData });
+          const data = await res.json();
+          if (res.ok) {
+            alert('¡Tema aplicado con éxito!');
+          } else {
+            alert(data.error || 'Error al guardar tema.');
+          }
+        } catch(err) {
+          alert('Error de conexión al guardar tema.');
+        }
+      });
+
+      // ===== 5. TAB NAVIGATION =====
+      document.querySelectorAll('.editor-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.editor-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.editor-panel').forEach(p => p.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById(`panel-${tab.dataset.panel}`).classList.add('active');
+        });
+      });
+
+      // ===== 6. BRANDING FORM SUBMIT =====
+      brandingForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const formData = new FormData();
+        formData.append('primaryColor', primaryColorInput.value);
+        formData.append('welcomeMsg', welcomeMsgInput.value);
+        formData.append('trackingBg', selectedTheme);
+
+        if (logoFileInput.files.length > 0) {
+          formData.append('logo', logoFileInput.files[0]);
+        }
+
+        try {
+          const res = await fetch('/api/company/config', { method: 'POST', body: formData });
+          const data = await res.json();
+
+          if (res.ok) {
+            alert('¡Branding aplicado con éxito! Los cambios se reflejarán en tu portal de rastreo público.');
+            window.location.reload();
+          } else {
+            alert(data.error || 'Error al guardar diseño.');
+          }
+        } catch (err) {
+          alert('Error de conexión al guardar marca.');
+        }
+      });
+
+      // ===== 7. DOMAIN / PUBLISH CONTROLS =====
+      saveDomainBtn.addEventListener('click', async () => {
+        const domain = customDomainInput.value.trim().toLowerCase();
+        if (!domain) {
+          alert('Por favor, ingresa un subdominio.');
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/company/integrations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ customDomain: domain })
+          });
+          const data = await res.json();
+
+          if (res.ok) {
+            domainValue.textContent = domain;
+            domainDot.className = 'publish-dot yellow';
+            domainStatusText.textContent = 'Verificación Pendiente';
+            alert('Dominio guardado. Configura el registro CNAME y haz clic en "Verificar DNS".');
+          } else {
+            alert(data.error || 'Error al guardar dominio.');
+          }
+        } catch(err) {
+          alert('Error de conexión.');
+        }
+      });
+
+      verifyDnsBtn.addEventListener('click', async () => {
+        try {
+          const res = await fetch('/api/company/verify-domain', { method: 'POST' });
+          const data = await res.json();
+
+          if (res.ok) {
+            domainDot.className = 'publish-dot green';
+            domainStatusText.textContent = 'Dominio Verificado';
+            sslDot.className = 'publish-dot green';
+            sslValue.textContent = 'Activo (Let\'s Encrypt)';
+            alert(data.msg || '¡DNS verificada con éxito!');
+          } else {
+            alert(data.error || 'Error al verificar DNS.');
+          }
+        } catch(err) {
+          alert('Error de conexión.');
+        }
+      });
+
+      // ===== 8. TEST PORTAL =====
+      testPortalBtn.addEventListener('click', () => {
+        const code = testTrackCode.value.trim().toUpperCase();
+        if (!code) {
+          alert('Por favor, ingresa un código de rastreo.');
+          return;
+        }
+        testPortalEmpty.style.display = 'none';
+        testPortalFrame.style.display = 'block';
+        testPortalFrame.innerHTML = `<iframe src="/tracking.html?code=${code}" title="Portal de Rastreo"></iframe>`;
+      });
+
+      testTrackCode.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          testPortalBtn.click();
+        }
+      });
+
+      // ===== 9. LOGO FILE PREVIEW =====
+      logoFileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            pvBrandName.innerHTML = `<img src="${ev.target.result}" alt="Logo Preview" class="pv-brand-logo">`;
+          };
+          reader.readAsDataURL(e.target.files[0]);
+        }
+      });
+
+      // ===== LOGOUT =====
+      logoutBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const logoutRes = await fetch('/api/auth/logout');
+        if (logoutRes.ok) {
+          window.location.href = '../login.html';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

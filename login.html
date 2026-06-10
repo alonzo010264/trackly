@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>
+    if (window.location.protocol === 'file:') {
+      const pathParts = window.location.pathname.split('/trackly/');
+      const relativePath = pathParts.length > 1 ? pathParts[1] : '';
+      window.location.href = 'http://localhost:3000/' + relativePath;
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar Sesión | Trackly</title>
+  <meta name="description" content="Accede a tu panel de control de Trackly para gestionar tus envíos y optimizar tu logística inteligente.">
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpg" href="images/logo.jpg">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="auth-body">
+
+  <div class="auth-container">
+    <!-- Brand Logo -->
+    <a href="index.html" class="auth-logo">
+      <img src="images/logo.jpg" alt="Trackly Logo" class="auth-logo-img">
+      <span class="auth-logo-text">
+        <span class="dark-part">Track</span><span class="orange-part">ly</span>
+      </span>
+    </a>
+
+    <!-- Auth Card -->
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2 class="auth-title">Bienvenido de nuevo</h2>
+        <p class="auth-subtitle">¿No tienes una cuenta? <a href="signup.html">Regístrate gratis</a></p>
+      </div>
+
+      <!-- Success Alert (triggered by URL param) -->
+      <div class="auth-alert auth-alert-success" id="successAlert" style="display: none;">
+        <svg viewBox="0 0 20 20" fill="currentColor" style="width: 18px; height: 18px; flex-shrink: 0;">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+        </svg>
+        <span id="successMessage">¡Cuenta creada con éxito! Ingresa con tus credenciales.</span>
+      </div>
+
+      <!-- Error Alert -->
+      <div class="auth-alert auth-alert-error" id="errorAlert" style="display: none;">
+        <svg viewBox="0 0 20 20" fill="currentColor" style="width: 18px; height: 18px; flex-shrink: 0;">
+          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+        </svg>
+        <span id="errorMessage">Correo o contraseña incorrectos. Por favor, intenta de nuevo.</span>
+      </div>
+
+      <!-- Login Form -->
+      <form class="auth-form" id="loginForm">
+        <!-- Email Input -->
+        <div class="auth-input-group">
+          <label for="email">Correo electrónico</label>
+          <div class="auth-input-wrapper">
+            <input type="email" id="email" class="auth-input" placeholder="ejemplo@empresa.com" required>
+            <!-- Email Icon -->
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.206" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Password Input -->
+        <div class="auth-input-group">
+          <label for="password">Contraseña</label>
+          <div class="auth-input-wrapper">
+            <input type="password" id="password" class="auth-input" placeholder="••••••••" required>
+            <!-- Lock Icon -->
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <!-- Toggle Eye Icon -->
+            <svg class="toggle-password" id="togglePassword" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+              <path id="eyeIconPath" stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path id="eyeIconBacking" stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Remember & Forgot -->
+        <div class="auth-meta">
+          <label class="remember-me">
+            <input type="checkbox" id="remember">
+            <span>Recordar sesión</span>
+          </label>
+          <a href="#" class="forgot-password" id="forgotBtn">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-primary auth-btn">
+          Ingresar
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="width: 14px; height: 14px;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+          </svg>
+        </button>
+      </form>
+
+      <!-- Google Sign-In Divider -->
+      <div class="auth-divider">O continúa con</div>
+
+      <!-- Google Sign-In Button -->
+      <button type="button" class="google-btn" id="googleLoginBtn" onclick="handleGoogleAuth()">
+        <!-- Official Google G Logo SVG -->
+        <svg width="18" height="18" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#EA4335" d="M24 9.5c3.27 0 6.19 1.15 8.5 3.04l6.3-6.3C34.96 2.69 29.79 0 24 0 14.82 0 7.01 5.39 3.04 13.21l7.35 5.71C12.18 13.1 17.65 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.52 24.5c0-1.64-.15-3.22-.42-4.74H24v9h12.7c-.55 2.98-2.22 5.5-4.73 7.19l7.28 5.66C43.66 37.78 46.52 31.6 46.52 24.5z"/>
+          <path fill="#FBBC05" d="M10.39 28.92A14.62 14.62 0 019.5 24c0-1.71.29-3.36.82-4.92l-7.35-5.71A23.97 23.97 0 000 24c0 3.88.92 7.54 2.55 10.79l7.84-5.87z"/>
+          <path fill="#34A853" d="M24 48c6.5 0 11.95-2.15 15.93-5.85l-7.28-5.66c-2.17 1.47-4.96 2.34-8.65 2.34-6.35 0-11.82-3.6-13.61-8.92l-7.84 5.87C7.01 42.61 14.82 48 24 48z"/>
+          <path fill="none" d="M0 0h48v48H0z"/>
+        </svg>
+        Iniciar sesión con Google
+      </button>
+
+      <!-- Back to Landing Link -->
+      <a href="index.html" class="auth-back">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="width: 12px; height: 12px;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        Volver a inicio
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Base URL for API calls — works from both file:// and http://localhost:3000
+    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const loginForm = document.getElementById('loginForm');
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+      const togglePassword = document.getElementById('togglePassword');
+      const eyeIconPath = document.getElementById('eyeIconPath');
+      const successAlert = document.getElementById('successAlert');
+      const successMessage = document.getElementById('successMessage');
+      const errorAlert = document.getElementById('errorAlert');
+      const errorMessage = document.getElementById('errorMessage');
+      const forgotBtn = document.getElementById('forgotBtn');
+
+      // Check URL parameters for redirection state
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('registered') === 'true') {
+        const plan = urlParams.get('plan');
+        if (plan) {
+          successMessage.textContent = `¡Suscripción al plan ${decodeURIComponent(plan)} procesada! Crea o accede a tu cuenta para comenzar.`;
+        } else {
+          successMessage.textContent = '¡Cuenta creada con éxito! Inicia sesión para continuar.';
+        }
+        successAlert.style.display = 'flex';
+      }
+
+      // Password visibility toggler
+      if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', () => {
+          const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+          passwordInput.setAttribute('type', type);
+          
+          // Toggle eye icon path representations
+          if (type === 'text') {
+            eyeIconPath.setAttribute('d', 'M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21');
+          } else {
+            eyeIconPath.setAttribute('d', 'M15 12a3 3 0 11-6 0 3 3 0 016 0z');
+          }
+        });
+      }
+
+      // Handle login form submission
+      if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          
+          const email = emailInput.value.trim();
+          const password = passwordInput.value;
+
+          if (!email || !password) {
+            errorMessage.textContent = 'Por favor, rellene todos los campos requeridos.';
+            errorAlert.style.display = 'flex';
+            successAlert.style.display = 'none';
+            return;
+          }
+
+          // Clear previous messages
+          errorAlert.style.display = 'none';
+          successAlert.style.display = 'none';
+
+          try {
+            const res = await fetch(`${API_BASE}/api/auth/login`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+              successMessage.textContent = '¡Inicio de sesión exitoso! Redirigiendo...';
+              successAlert.style.display = 'flex';
+              
+              setTimeout(() => {
+                // Redirect through localhost so session cookies work correctly
+                window.location.href = data.onboarding 
+                  ? `${API_BASE}/dashboard/onboarding.html` 
+                  : `${API_BASE}/dashboard/index.html`;
+              }, 1200);
+            } else {
+              errorMessage.textContent = data.error || 'Correo o contraseña incorrectos. Por favor, intenta de nuevo.';
+              errorAlert.style.display = 'flex';
+            }
+          } catch(err) {
+            errorMessage.textContent = 'Error de red: Asegúrate de que el servidor local esté corriendo. Abre http://localhost:3000/login.html en tu navegador.';
+            errorAlert.style.display = 'flex';
+          }
+        });
+      }
+
+      // Handle dummy forgot password request
+      if (forgotBtn) {
+        forgotBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const email = emailInput.value.trim();
+          if (!email) {
+            alert('Por favor, introduce tu correo electrónico primero para restablecer tu contraseña.');
+            emailInput.focus();
+            return;
+          }
+          alert(`Se ha enviado un enlace de recuperación de contraseña al correo: ${email}. Comprueba tu bandeja de entrada.`);
+        });
+      }
+    });
+
+    // Google OAuth handler — redirects to the premium local Google callback setup
+    function handleGoogleAuth() {
+      // Find what plan they were trying to sign up for if any
+      const urlParams = new URLSearchParams(window.location.search);
+      const plan = urlParams.get('plan') || 'gratis';
+      
+      const btn = document.getElementById('googleLoginBtn');
+      if (!btn) return;
+      
+      const original = btn.innerHTML;
+      btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg"><path fill="#EA4335" d="M24 9.5c3.27 0 6.19 1.15 8.5 3.04l6.3-6.3C34.96 2.69 29.79 0 24 0 14.82 0 7.01 5.39 3.04 13.21l7.35 5.71C12.18 13.1 17.65 9.5 24 9.5z"/><path fill="#4285F4" d="M46.52 24.5c0-1.64-.15-3.22-.42-4.74H24v9h12.7c-.55 2.98-2.22 5.5-4.73 7.19l7.28 5.66C43.66 37.78 46.52 31.6 46.52 24.5z"/><path fill="#FBBC05" d="M10.39 28.92A14.62 14.62 0 019.5 24c0-1.71.29-3.36.82-4.92l-7.35-5.71A23.97 23.97 0 000 24c0 3.88.92 7.54 2.55 10.79l7.84-5.87z"/><path fill="#34A853" d="M24 48c6.5 0 11.95-2.15 15.93-5.85l-7.28-5.66c-2.17 1.47-4.96 2.34-8.65 2.34-6.35 0-11.82-3.6-13.61-8.92l-7.84 5.87C7.01 42.61 14.82 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg> Conectando...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        window.location.href = `${API_BASE}/auth/google?plan=${encodeURIComponent(plan)}`;
+      }, 800);
+    }
+  </script>
+</body>
+</html>
