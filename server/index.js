@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
 const cookieParser = require('cookie-parser');
@@ -456,6 +457,205 @@ initDb().then(() => {
     req.session.destroy(() => {
       res.json({ success: true });
     });
+  });
+
+  // ================= FIREBASE AUTH ENDPOINTS =================
+
+  // Helper to verify Firebase ID tokens using the public Google Identity Toolkit API
+  async function verifyFirebaseToken(idToken) {
+    const apiKey = process.env.FIREBASE_API_KEY;
+    if (!apiKey) {
+      throw new Error("Firebase no está configurado en el servidor.");
+    }
+
+    const url = `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${apiKey}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken })
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      throw new Error(errData.error?.message || "Token de Firebase inválido.");
+    }
+
+    const data = await response.json();
+    if (!data.users || data.users.length === 0) {
+      throw new Error("No se encontró ningún usuario para este token.");
+    }
+    return data.users[0]; // Returns { localId, email, displayName, emailVerified, providerUserInfo: [...] }
+  }
+
+  // GET Firebase config for frontend initialization
+  app.get('/api/config/firebase', (req, res) => {
+    if (process.env.FIREBASE_API_KEY) {
+      res.json({
+        apiKey: process.env.FIREBASE_API_KEY,
+        authDomain: process.env.FIREBASE_AUTH_DOMAIN,
+        projectId: process.env.FIREBASE_PROJECT_ID,
+        storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
+        messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
+        appId: process.env.FIREBASE_APP_ID
+      });
+    } else {
+      res.json({}); // Returns empty if Firebase is not active
+    }
+  });
+
+  // POST Firebase login
+  app.post('/api/auth/firebase-login', async (req, res) => {
+    const { idToken } = req.body;
+    if (!idToken) {
+      return res.status(400).json({ error: 'Token de Firebase requerido.' });
+    }
+
+    try {
+      const firebaseUser = await verifyFirebaseToken(idToken);
+      const email = firebaseUser.email.toLowerCase();
+
+      // Find user in local database
+      const user = await dbQuery.get("SELECT * FROM users WHERE email = ?", [email]);
+      if (!user) {
+        return res.status(404).json({ error: 'Usuario no registrado en Trackly. Por favor regístrate primero.' });
+      }
+
+      // Link google_id if logged in via Google Provider and not already set
+      if (firebaseUser.providerUserInfo && firebaseUser.providerUserInfo.some(p => p.providerId === 'google.com')) {
+        if (!user.google_id) {
+          await dbQuery.run("UPDATE users SET google_id = ? WHERE id = ?", ['google-' + firebaseUser.localId, user.id]);
+        }
+      }
+
+      req.session.userId = user.id;
+      req.session.companyId = user.company_id;
+
+      const company = await dbQuery.get("SELECT onboarding_completed FROM companies WHERE id = ?", [user.company_id]);
+      req.session.save((err) => {
+        if (err) {
+          console.error("Session save error during Firebase login:", err);
+          return res.status(500).json({ error: 'Error al persistir sesión.' });
+        }
+        res.json({ success: true, onboarding: !company.onboarding_completed });
+      });
+    } catch (err) {
+      console.error("Firebase Login internal error:", err);
+      res.status(401).json({ error: err.message || 'Error de autenticación con Firebase.' });
+    }
+  });
+
+  // POST Firebase register
+  app.post('/api/auth/firebase-register', async (req, res) => {
+    let { idToken, companyName, plan, paypalOrderID } = req.body;
+    companyName = sanitizeInput(companyName);
+
+    if (!idToken || !companyName) {
+      return res.status(400).json({ error: 'Faltan campos requeridos.' });
+    }
+
+    const validatedPlan = ['gratis', 'basico', 'profesional', 'empresarial'].includes(plan) ? plan : 'gratis';
+    if (validatedPlan !== 'gratis' && !paypalOrderID) {
+      return res.status(402).json({ error: 'Se requiere completar el pago PayPal para registrarse en este plan.' });
+    }
+
+    try {
+      const firebaseUser = await verifyFirebaseToken(idToken);
+      const email = firebaseUser.email.toLowerCase();
+
+      // Check if user already exists in local DB
+      const existingUser = await dbQuery.get("SELECT id FROM users WHERE email = ?", [email]);
+      if (existingUser) {
+        return res.status(400).json({ error: 'Este correo electrónico ya está registrado en Trackly.' });
+      }
+
+      // Create company
+      const companyResult = await dbQuery.run(
+        "INSERT INTO companies (name, plan) VALUES (?, ?)",
+        [companyName, validatedPlan]
+      );
+      const companyId = companyResult.id;
+
+      // Create user
+      let googleId = null;
+      if (firebaseUser.providerUserInfo && firebaseUser.providerUserInfo.some(p => p.providerId === 'google.com')) {
+        googleId = 'google-' + firebaseUser.localId;
+      }
+
+      const userResult = await dbQuery.run(
+        "INSERT INTO users (email, google_id, company_id) VALUES (?, ?, ?)",
+        [email, googleId, companyId]
+      );
+
+      req.session.userId = userResult.id;
+      req.session.companyId = companyId;
+
+      req.session.save((err) => {
+        if (err) {
+          console.error("Session save error during Firebase register:", err);
+          return res.status(500).json({ error: 'Error al iniciar sesión de forma segura.' });
+        }
+        res.status(201).json({ success: true, onboarding: true });
+      });
+    } catch (err) {
+      console.error("Firebase Signup internal error:", err);
+      res.status(401).json({ error: err.message || 'Error de autenticación con Firebase.' });
+    }
+  });
+
+  // POST Firebase Google callback (sync user and company)
+  app.post('/api/auth/firebase-google', async (req, res) => {
+    const { idToken, plan } = req.body;
+    if (!idToken) {
+      return res.status(400).json({ error: 'Token de Firebase requerido.' });
+    }
+
+    try {
+      const firebaseUser = await verifyFirebaseToken(idToken);
+      const email = firebaseUser.email.toLowerCase();
+      const name = firebaseUser.displayName || 'Mi Empresa Google';
+
+      let user = await dbQuery.get("SELECT * FROM users WHERE email = ?", [email]);
+      let onboardingRequired = false;
+
+      if (!user) {
+        // Create new company
+        const companyResult = await dbQuery.run(
+          "INSERT INTO companies (name, plan) VALUES (?, ?)",
+          [name, plan || 'gratis']
+        );
+        const companyId = companyResult.id;
+
+        // Create user
+        const userResult = await dbQuery.run(
+          "INSERT INTO users (email, google_id, company_id) VALUES (?, ?, ?)",
+          [email, 'google-' + firebaseUser.localId, companyId]
+        );
+
+        user = { id: userResult.id, company_id: companyId };
+        onboardingRequired = true;
+      } else {
+        // Update google_id if not present
+        if (!user.google_id) {
+          await dbQuery.run("UPDATE users SET google_id = ? WHERE id = ?", ['google-' + firebaseUser.localId, user.id]);
+        }
+        const company = await dbQuery.get("SELECT onboarding_completed FROM companies WHERE id = ?", [user.company_id]);
+        onboardingRequired = !company.onboarding_completed;
+      }
+
+      req.session.userId = user.id;
+      req.session.companyId = user.company_id;
+
+      req.session.save((err) => {
+        if (err) {
+          console.error("Session save error during Firebase Google callback:", err);
+          return res.status(500).json({ error: 'Error al persistir sesión.' });
+        }
+        res.json({ success: true, onboarding: onboardingRequired });
+      });
+    } catch (err) {
+      console.error("Firebase Google Auth internal error:", err);
+      res.status(401).json({ error: err.message || 'Error de autenticación con Google/Firebase.' });
+    }
   });
 
 
