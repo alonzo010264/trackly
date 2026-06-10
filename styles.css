@@ -19,9 +19,9 @@
   --secondary: hsl(222, 47%, 11%);       /* #0B132B Trackly Dark Navy */
   --secondary-light: hsl(220, 20%, 97%);  /* Soft body background */
   
-  --accent-purple: hsl(255, 70%, 60%);   /* AI Theme Purple */
-  --accent-purple-light: hsl(255, 70%, 96%);
-  --accent-purple-glow: rgba(139, 92, 246, 0.15);
+  --accent-purple: hsl(26, 100%, 50%);   /* AI Theme Orange (Mapped from Purple) */
+  --accent-purple-light: hsl(26, 100%, 96%);
+  --accent-purple-glow: rgba(255, 111, 0, 0.15);
 
   --success: hsl(142, 76%, 36%);        /* Clean Green */
   --success-light: hsl(142, 76%, 95%);
@@ -55,7 +55,7 @@
   --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
   --shadow-xl: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
   --shadow-glow-orange: 0 12px 30px -8px rgba(255, 111, 0, 0.35);
-  --shadow-glow-purple: 0 12px 30px -8px rgba(139, 92, 246, 0.35);
+  --shadow-glow-purple: 0 12px 30px -8px rgba(255, 111, 0, 0.35);
   
   /* Transition Tokens */
   --transition-fast: 0.15s ease;
@@ -941,7 +941,7 @@ img {
 .progress-bar-fill {
   height: 100%;
   width: 50%; /* Step 2 of 4 */
-  background: linear-gradient(to right, var(--accent-purple), #9061F9);
+  background: linear-gradient(to right, var(--accent-purple), #FF9E00);
   border-radius: var(--radius-pill);
   transition: width var(--transition-normal);
 }
@@ -1141,7 +1141,7 @@ img {
   font-size: 9px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(139, 92, 246, 0.3);
+  box-shadow: 0 2px 6px rgba(255, 111, 0, 0.3);
 }
 
 .portal-timeline-header {
@@ -1216,13 +1216,13 @@ img {
 
 @keyframes pulse-purple {
   0% {
-    box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.7);
+    box-shadow: 0 0 0 0 rgba(255, 111, 0, 0.7);
   }
   70% {
-    box-shadow: 0 0 0 5px rgba(139, 92, 246, 0);
+    box-shadow: 0 0 0 5px rgba(255, 111, 0, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(139, 92, 246, 0);
+    box-shadow: 0 0 0 0 rgba(255, 111, 0, 0);
   }
 }
 

@@ -12,6 +12,7 @@ const { initDb, dbQuery, db } = require('./db');
 const { handleOnboardingMessage } = require('./onboarding');
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 
 // CORS middleware — allows requests from file:// (null origin) and localhost
@@ -1295,6 +1296,23 @@ initDb().then(() => {
     } catch(err) {
       console.error(err);
       res.status(500).json({ error: 'Error al procesar el código de seguimiento en el servidor.' });
+    }
+  });
+
+  // GET verified company logos for landing page marquee
+  app.get('/api/companies/verified-logos', async (req, res) => {
+    try {
+      const companies = await dbQuery.all(`
+        SELECT name, logo_path 
+        FROM companies 
+        WHERE logo_path IS NOT NULL AND logo_path != '' AND onboarding_completed = 1
+        ORDER BY created_at DESC
+        LIMIT 15
+      `);
+      res.json(companies);
+    } catch(err) {
+      console.error(err);
+      res.status(500).json({ error: 'Error al obtener logos de empresas.' });
     }
   });
 

@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     </div>
 
-    <button class="btn btn-purple btn-sm" id="btnDemoNext" style="width: 100%; justify-content: center; margin-top: 4px;">Siguiente Paso</button>
+    <button class="btn btn-primary btn-sm" id="btnDemoNext" style="width: 100%; justify-content: center; margin-top: 4px;">Siguiente Paso</button>
   `;
 
   const setupStepEvents = () => {
@@ -276,8 +276,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <p style="font-size: 10px; color: var(--gray-400); margin-top: -6px; margin-bottom: 6px;">Selecciona el color primario de tu portal de rastreo.</p>
           
           <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
-            <button class="color-opt-btn active" data-color="#8B5CF6" style="background-color:#8B5CF6; border:2px solid var(--secondary); border-radius:8px; height:32px; cursor:pointer;" aria-label="Purple"></button>
-            <button class="color-opt-btn" data-color="#FF6F00" style="background-color:#FF6F00; border:1px solid var(--gray-200); border-radius:8px; height:32px; cursor:pointer;" aria-label="Orange"></button>
+            <button class="color-opt-btn active" data-color="#FF6F00" style="background-color:#FF6F00; border:2px solid var(--secondary); border-radius:8px; height:32px; cursor:pointer;" aria-label="Orange"></button>
+            <button class="color-opt-btn" data-color="#FF9E00" style="background-color:#FF9E00; border:1px solid var(--gray-200); border-radius:8px; height:32px; cursor:pointer;" aria-label="Gold"></button>
             <button class="color-opt-btn" data-color="#3B82F6" style="background-color:#3B82F6; border:1px solid var(--gray-200); border-radius:8px; height:32px; cursor:pointer;" aria-label="Blue"></button>
             <button class="color-opt-btn" data-color="#10B981" style="background-color:#10B981; border:1px solid var(--gray-200); border-radius:8px; height:32px; cursor:pointer;" aria-label="Green"></button>
           </div>
@@ -292,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
 
-        <button class="btn btn-purple btn-sm" id="btnDemoNext" style="width: 100%; justify-content: center; margin-top: 14px;">Siguiente Paso</button>
+        <button class="btn btn-primary btn-sm" id="btnDemoNext" style="width: 100%; justify-content: center; margin-top: 14px;">Siguiente Paso</button>
       `;
       
       // Setup click listeners for Color Palette options
@@ -385,7 +385,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
 
         <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
-          <button class="btn btn-purple btn-sm" id="btnPublishPortal" style="width:100%; justify-content:center;">Publicar Portal en Vivo</button>
+          <button class="btn btn-primary btn-sm" id="btnPublishPortal" style="width:100%; justify-content:center;">Publicar Portal en Vivo</button>
           <button class="btn btn-secondary btn-sm" id="btnDemoRestart" style="width:100%; justify-content:center;">Personalizar otro</button>
         </div>
       `;
@@ -398,12 +398,12 @@ document.addEventListener('DOMContentLoaded', () => {
           demoControls.innerHTML = originalControlsHTML;
           
           // Reset colors and text in preview
-          previewPortal.style.setProperty('--accent-purple', '#8B5CF6');
+          previewPortal.style.setProperty('--accent-purple', '#FF6F00');
           previewPortal.style.fontFamily = "var(--font-family-body)";
           const portalBtn = document.getElementById('previewSearchBtn');
           if (portalBtn) {
-            portalBtn.style.backgroundColor = '#8B5CF6';
-            portalBtn.style.boxShadow = '0 2px 6px rgba(139, 92, 246, 0.3)';
+            portalBtn.style.backgroundColor = '#FF6F00';
+            portalBtn.style.boxShadow = '0 2px 6px rgba(255, 111, 0, 0.3)';
           }
           const brandText = document.getElementById('brandNameText');
           if (brandText) brandText.textContent = "TRACKLY";
@@ -666,5 +666,44 @@ document.addEventListener('DOMContentLoaded', () => {
     goTo(0);
     startAuto();
   }
+
+  // ================= 8. Dynamic Verified Company Logos Marquee =================
+  async function loadVerifiedLogos() {
+    const marqueeContent = document.getElementById('marqueeContent');
+    const socialProofSection = document.querySelector('.social-proof-section');
+    if (!marqueeContent || !socialProofSection) return;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/companies/verified-logos`);
+      if (res.ok) {
+        const companies = await res.json();
+        if (companies && companies.length > 0) {
+          marqueeContent.innerHTML = companies.map(company => {
+            const logoSrc = company.logo_path.startsWith('http') || company.logo_path.startsWith('/')
+              ? company.logo_path
+              : `${API_BASE}/${company.logo_path}`;
+            return `
+              <span class="logo-item" style="display: inline-flex; align-items: center; gap: 8px;">
+                <img src="${logoSrc}" alt="${company.name}" style="height: 24px; max-width: 120px; object-fit: contain; border-radius: 4px; filter: grayscale(100%) brightness(1.2); opacity: 0.85; transition: all 0.2s ease;">
+                <strong style="font-size: 14px; letter-spacing: 0.05em; text-transform: uppercase;">${company.name}</strong>
+              </span>
+            `;
+          }).join('');
+          
+          socialProofSection.style.display = 'block';
+        } else {
+          socialProofSection.style.display = 'none';
+        }
+      } else {
+        socialProofSection.style.display = 'none';
+      }
+    } catch (err) {
+      console.warn("Failed to load verified logos:", err);
+      socialProofSection.style.display = 'none';
+    }
+  }
+
+  // Trigger loading of verified logos
+  loadVerifiedLogos();
 
 });
